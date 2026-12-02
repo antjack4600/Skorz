@@ -1,0 +1,121 @@
+/* Skors — Base styles */
+:root {
+  --navy: #102D55;
+  --gold: #C9A227;
+  --blue: #1A73E8;
+  --bg: #ffffff;
+  --surface: #f5f7fa;
+  --text: #1a1a1a;
+  --muted: #666666;
+  --border: #cccccc;
+  --success: #2e7d32;
+  --error: #c62828;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0.5rem;
+  background: var(--navy);
+  color: #fff;
+}
+
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 1.5rem;
+}
+header h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+header p { margin: 0; opacity: 0.9; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+form { display: grid; gap: 1.25rem; }
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem;
+  margin: 0;
+}
+legend {
+  font-weight: 600;
+  color: var(--navy);
+  padding: 0 0.5rem;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+input[type="number"] { width: 120px; }
+
+.question-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.question-row input[type="number"] { width: 80px; }
+.question-row button { padding: 0.25rem 0.5rem; font-size: 0.85rem; }
+
+button[type="submit"] {
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button[type="submit"]:hover { background: #1557b0; }
+button[type="submit"]:focus-visible { outline: 3px solid var(--gold); }
+
+.message {
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+.message.success { background: #e8f5e9; color: var(--success); border: 1px solid var(--success); }
+.message.error { background: #ffebee; color: var(--error); border: 1px solid var(--error); }
+
+@media (max-width: 480px) {
+  main { padding: 1rem; }
+  header { padding: 1rem; }
+  header h1 { font-size: 1.5rem; }
+}

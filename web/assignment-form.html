@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skors — Create Assignment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Skors</h1>
+    <p>Create a new assignment</p>
+  </header>
+
+  <main id="main">
+    <form id="assignmentForm" novalidate>
+      <fieldset>
+        <legend>Assignment Details</legend>
+
+        <label for="assignmentName">Assignment name</label>
+        <input type="text" id="assignmentName" name="name" required
+               placeholder="e.g. Math Quiz 1">
+
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" required
+               placeholder="e.g. Mathematics">
+
+        <label for="gradeLevel">Grade level</label>
+        <input type="text" id="gradeLevel" name="gradeLevel" required
+               placeholder="e.g. 5">
+
+        <label for="totalPointsPossible">Total points possible</label>
+        <input type="number" id="totalPointsPossible" name="totalPointsPossible" required
+               min="1" placeholder="e.g. 50">
+      </fieldset>
+
+      <fieldset>
+        <legend>Points per Question</legend>
+        <p id="pointsHint">Enter the point value for each question.</p>
+        <div id="pointsList">
+          <!-- Dynamically added question rows -->
+        </div>
+        <button type="button" id="addQuestion">Add question</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Correct Answer Key</legend>
+        <label for="answerKeyType">Answer key type</label>
+        <select id="answerKeyType" name="answerKeyType" required>
+          <option value="text">Text file</option>
+          <option value="image">Image (photo/scan)</option>
+          <option value="pdf">PDF document</option>
+          <option value="bubble-sheet">Bubble sheet (Scantron)</option>
+        </select>
+
+        <label for="answerKeyFile">Answer key file</label>
+        <input type="file" id="answerKeyFile" name="answerKeyFile" required accept=".txt,.pdf,.jpg,.jpeg,.png">
+
+        <label for="answerKeyText">Or type correct answers</label>
+        <textarea id="answerKeyText" name="answerKeyText" rows="4"
+                  placeholder="e.g. q1:A,q2:B,q3:C,q4:D"></textarea>
+      </fieldset>
+
+      <button type="submit">Create Assignment</button>
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="assignment-form.js" type="module"></script>
+</body>
+</html>
