@@ -1,5 +1,5 @@
 /**
- * Skors — Capture student work
+ * Skorz — Capture student work
  *
  * Loads saved assignments, lets the teacher pick one, enter a student name,
  * and capture a photo or video of the completed work. In scantron mode the
@@ -171,8 +171,8 @@ form.addEventListener('submit', async (event) => {
   });
 
   // Store the media record id so the review page can pick it up.
-  sessionStorage.setItem('skors_current_media_id', record.id);
-  sessionStorage.setItem('skors_current_assignment_id', assignmentId);
+  sessionStorage.setItem('skorz_current_media_id', record.id);
+  sessionStorage.setItem('skorz_current_assignment_id', assignmentId);
 
   showMessage('Work captured. Proceeding to grade review...', 'success');
 

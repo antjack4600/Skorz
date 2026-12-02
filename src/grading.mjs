@@ -1,5 +1,5 @@
 /**
- * Skors — Grading engine
+ * Skorz — Grading engine
  *
  * Single American grading authority. All letter/pass/fail decisions are
  * derived here from raw score and total points possible. No caller-supplied

@@ -1,5 +1,5 @@
 /**
- * Skors — Excel grade spreadsheet writer
+ * Skorz — Excel grade spreadsheet writer
  *
  * Writes a confirmed grading result to an Excel-compatible .xlsx buffer
  * using ExcelJS. The output opens in Excel, Google Sheets, and LibreOffice.
@@ -19,8 +19,8 @@ import ExcelJS from 'exceljs';
  */
 export async function writeGradeXlsx(result, assignment) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'Skors';
-  workbook.lastModifiedBy = 'Skors';
+  workbook.creator = 'Skorz';
+  workbook.lastModifiedBy = 'Skorz';
   workbook.created = new Date();
   workbook.modified = new Date();
 

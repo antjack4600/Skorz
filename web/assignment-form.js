@@ -1,5 +1,5 @@
 /**
- * Skors — Assignment creation form handler
+ * Skorz — Assignment creation form handler
  *
  * Handles the Create Assignment form: collects metadata, points per question,
  * and answer key (text/image/PDF/bubble-sheet), validates via the assignment

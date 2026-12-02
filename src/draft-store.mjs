@@ -1,5 +1,5 @@
 /**
- * Skors — Local draft store
+ * Skorz — Local draft store
  *
  * Offline-first queue of assignments and grading results. Stores drafts
  * locally (IndexedDB with localStorage fallback) so the app works without
@@ -7,7 +7,7 @@
  * are available.
  */
 
-const STORE_KEY = 'skors_drafts';
+const STORE_KEY = 'skorz_drafts';
 let drafts = [];
 
 /**

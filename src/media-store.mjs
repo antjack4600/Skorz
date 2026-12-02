@@ -1,12 +1,12 @@
 /**
- * Skors — Media store
+ * Skorz — Media store
  *
  * Stores references to captured student work (photo or video). Each record
  * links to an assignment and a student name. The actual media file is kept
  * locally; the record holds a local path and status.
  */
 
-const MEDIA_KEY = 'skors_media';
+const MEDIA_KEY = 'skorz_media';
 let media = [];
 
 /**

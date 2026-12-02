@@ -1,5 +1,5 @@
 /**
- * Skors — Incorrect answers text file writer
+ * Skorz — Incorrect answers text file writer
  *
  * Produces a plain-text notes file listing every incorrect answer for a
  * confirmed grading result: student name, assignment, date, grade level,
@@ -16,7 +16,7 @@
 export function writeIncorrectAnswersTxt(result, assignment = {}) {
   const lines = [];
 
-  lines.push('Skors — Incorrect Answers Report');
+  lines.push('Skorz — Incorrect Answers Report');
   lines.push('==============================');
   lines.push('');
   lines.push(`Student: ${result.studentName || 'Unknown'}`);

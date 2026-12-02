@@ -1,5 +1,5 @@
 /**
- * Skors — Grading proposal engine
+ * Skorz — Grading proposal engine
  *
  * Compares student work against the assignment's answer key and proposes
  * a raw score, percent, letter band, and per-question correctness. The

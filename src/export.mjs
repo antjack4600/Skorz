@@ -1,5 +1,5 @@
 /**
- * Skors — Export to email / SMS (stubbed)
+ * Skorz — Export to email / SMS (stubbed)
  *
  * Cloud credentials for email and SMS upload are not available until the
  * paid cloud services are set up (2 weeks out). These stubs save the files

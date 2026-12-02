@@ -1,6 +1,6 @@
-# Skors — Design Document
+# Skorz — Design Document
 
-**Project:** Skors  
+**Project:** Skorz  
 **Date:** 2026-12-02  
 **Status:** Approved  
 **Separate project — not connected to Pacific Atlantic School Management System, not Pedalion.**

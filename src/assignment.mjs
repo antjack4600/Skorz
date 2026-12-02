@@ -1,5 +1,5 @@
 /**
- * Skors — Assignment model
+ * Skorz — Assignment model
  *
  * Represents a graded assignment created by a teacher. Holds the metadata
  * (name, subject, grade level, total points possible, points per question)

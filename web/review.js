@@ -1,5 +1,5 @@
 /**
- * Skors — Review & confirm grade
+ * Skorz — Review & confirm grade
  *
  * Loads the captured media record and assignment, lets the teacher review
  * the proposed score, edit per-question comments, and confirm. On confirm,
@@ -134,8 +134,8 @@ function renderIncorrectNotes(questionIds, formData) {
  * Load assignment and media record from session storage.
  */
 async function load() {
-  const assignmentId = sessionStorage.getItem('skors_current_assignment_id');
-  const mediaId = sessionStorage.getItem('skors_current_media_id');
+  const assignmentId = sessionStorage.getItem('skorz_current_assignment_id');
+  const mediaId = sessionStorage.getItem('skorz_current_media_id');
 
   if (!assignmentId || !mediaId) {
     showMessage('No assignment or media found. Please start from capture.', 'error');
@@ -256,7 +256,7 @@ form.addEventListener('submit', (event) => {
   showMessage(`Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). Files ready for export.`, 'success');
 
   // Store the confirmed result id for the export page
-  sessionStorage.setItem('skors_current_result_id', confirmedResult.id);
+  sessionStorage.setItem('skorz_current_result_id', confirmedResult.id);
 
   // Show export options (stub)
   showExportOptions();
