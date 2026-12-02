@@ -1,6 +1,6 @@
-# Automated Grading System — Design Document
+# Skors — Design Document
 
-**Project:** Automated Grading System  
+**Project:** Skors  
 **Date:** 2026-12-02  
 **Status:** Approved  
 **Separate project — not connected to Pacific Atlantic School Management System, not Pedalion.**
