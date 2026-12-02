@@ -187,7 +187,7 @@ async function load() {
 /**
  * Handle confirm — save confirmed result.
  */
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   messageEl.textContent = '';
 
@@ -253,7 +253,27 @@ form.addEventListener('submit', (event) => {
   };
 
   saveDraft(confirmedResult);
-  showMessage(`Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). Files ready for export.`, 'success');
+
+  // If running in Electron (desktop), save .xlsx + .txt to local Documents folder
+  if (window.skorzApi) {
+    try {
+      const saved = await window.skorzApi.saveGradeFiles({
+        result: confirmedResult,
+        assignment: currentAssignment,
+      });
+      showMessage(
+        `Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). ` +
+        `Files saved to Documents/Skorz/exports.`,
+        'success'
+      );
+      console.log('Skorz desktop files saved:', saved);
+    } catch (err) {
+      showMessage(`Grade confirmed but file save failed: ${err.message}`, 'error');
+      console.error('Skorz desktop save error:', err);
+    }
+  } else {
+    showMessage(`Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). Files ready for export.`, 'success');
+  }
 
   // Store the confirmed result id for the export page
   sessionStorage.setItem('skorz_current_result_id', confirmedResult.id);

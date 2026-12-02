@@ -4,11 +4,50 @@
   "private": true,
   "description": "Skorz — automated grading system for teachers",
   "type": "module",
+  "main": "electron/main.mjs",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "start": "electron .",
+    "dist": "electron-builder"
   },
   "license": "UNLICENSED",
   "dependencies": {
     "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Skorz",
+  "build": {
+    "appId": "com.skorz.sms",
+    "productName": "Skorz",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**",
+      "web/**",
+      "src/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "assets/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "icon": "assets/icon.png"
   }
 }

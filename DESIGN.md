@@ -159,6 +159,25 @@ Cloud/server pieces (Option C central grading) are deferred until cloud services
 
 ---
 
+### Desktop (Electron)
+
+Skorz is also available as a desktop app so a teacher can use a laptop's built-in camera to photograph student work. The web app (`web/`) is bundled with Electron; `getUserMedia` accesses the laptop camera directly.
+
+| Layer | Choice | Reason |
+|---|---|---|
+| Desktop app | Electron v45 + electron-builder | Proven stack (used by Pacific Atlantic); native camera access; AppImage/NSIS/DMG packaging; works offline |
+| Main process | `electron/main.mjs` | Creates the BrowserWindow, handles IPC, enforces CSP/security |
+| Preload script | `electron/preload.cjs` | contextBridge isolates renderer from Node; exposes only safe APIs |
+| Renderer | Existing `web/*.html/js` | No changes needed — `getUserMedia` works in Electron |
+
+Desktop-specific security:
+- `contextIsolation` ON, `nodeIntegration` OFF in renderer
+- CSP restricts network access
+- Camera permission handled by the OS on first use
+- No secrets stored; files written only to the local `exports/` folder
+
+---
+
 ## 7. Security posture
 
 - No secrets in repo, commits, chat, notes, or memory
