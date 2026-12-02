@@ -1,0 +1,11 @@
+{
+  "name": "skors",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skors — automated grading system for teachers",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "UNLICENSED"
+}
