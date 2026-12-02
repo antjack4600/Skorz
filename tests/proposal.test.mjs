@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createProposal } from '../src/proposal.mjs';
+
+test('proposal computes percent and letter', () => {
+  const p = createProposal({
+    assignment: { totalPointsPossible: 50, pointsPerQuestion: { q1: 10, q2: 10, q3: 10, q4: 10, q5: 10 } },
+    mediaRecord: { id: 'm1', studentName: 'Bob' },
+    rawPointsEarned: 40,
+    aiComments: { q2: 'Wrong operation used' }
+  });
+  assert.equal(p.percent, 80);
+  assert.equal(p.letter, 'B');
+  assert.equal(p.passed, true);
+  assert.equal(p.pointsEarned, 40);
+});
+test('proposal lists incorrect questions', () => {
+  const p = createProposal({
+    assignment: { totalPointsPossible: 10, pointsPerQuestion: { q1: 5, q2: 5 } },
+    mediaRecord: { id: 'm2', studentName: 'Carol' },
+    rawPointsEarned: 5,
+    aiComments: {}
+  });
+  assert.ok(Array.isArray(p.incorrectNotes));
+  assert.equal(p.incorrectNotes.length, 1);
+});
+test('bubble-sheet proposal compares student bubble to key bubble', () => {
+  const p = createProposal({
+    assignment: {
+      answerKeyType: 'bubble-sheet',
+      answerKeyBubbles: { q1: 'A', q2: 'B' },
+      totalPointsPossible: 10,
+      pointsPerQuestion: { q1: 5, q2: 5 }
+    },
+    mediaRecord: { id: 'm3', studentName: 'Dan', isBubbleSheet: true },
+    rawPointsEarned: 5,
+    studentBubbles: { q1: 'A', q2: 'C' },
+    aiComments: {}
+  });
+  assert.equal(p.isBubbleSheet, true);
+  assert.equal(p.perQuestion.q1.correct, true);
+  assert.equal(p.perQuestion.q2.correct, false);
+  assert.equal(p.perQuestion.q2.studentBubble, 'C');
+  assert.equal(p.perQuestion.q2.keyBubble, 'B');
+  assert.equal(p.incorrectNotes.length, 1);
+});
+test('blank student bubble counts as incorrect', () => {
+  const p = createProposal({
+    assignment: {
+      answerKeyType: 'bubble-sheet',
+      answerKeyBubbles: { q1: 'A' },
+      totalPointsPossible: 5,
+      pointsPerQuestion: { q1: 5 }
+    },
+    mediaRecord: { id: 'm4', studentName: 'Eve', isBubbleSheet: true },
+    rawPointsEarned: 0,
+    studentBubbles: { q1: '' },
+    aiComments: {}
+  });
+  assert.equal(p.perQuestion.q1.correct, false);
+  assert.equal(p.incorrectNotes.length, 1);
+});
+test('proposal is not confirmed by default', () => {
+  const p = createProposal({
+    assignment: { totalPointsPossible: 10, pointsPerQuestion: { q1: 10 } },
+    mediaRecord: { id: 'm5', studentName: 'Frank' },
+    rawPointsEarned: 10,
+    aiComments: {}
+  });
+  assert.equal(p.confirmed, false);
+  assert.equal(p.confirmedBy, null);
+  assert.equal(p.confirmedAt, null);
+});
