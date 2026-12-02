@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skors — Capture Student Work</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>Skors</h1>
+    <p>Capture student work</p>
+  </header>
+
+  <main id="main">
+    <form id="captureForm" novalidate>
+      <fieldset>
+        <legend>Student</legend>
+        <label for="studentName">Student name</label>
+        <input type="text" id="studentName" name="studentName" required
+               placeholder="e.g. Alice Johnson">
+      </fieldset>
+
+      <fieldset id="assignmentSelectField">
+        <legend>Assignment</legend>
+        <select id="assignmentSelect" name="assignmentId" required>
+          <option value="">Select an assignment</option>
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Capture</legend>
+        <label>
+          <input type="checkbox" id="scantronMode" name="scantronMode">
+          Scantron mode (bubble sheet)
+        </label>
+        <p id="scantronHint" style="display:none; font-size:0.9rem; color:#666;">
+          Photograph a flat, well-lit bubble sheet so bubbles are clearly detectable.
+        </p>
+
+        <div class="capture-buttons">
+          <button type="button" id="takePhoto">Take Photo</button>
+          <button type="button" id="recordVideo">Record Video</button>
+        </div>
+
+        <label for="mediaFile">Or choose existing file</label>
+        <input type="file" id="mediaFile" name="mediaFile"
+               accept="image/*,video/*">
+      </fieldset>
+
+      <button type="submit">Grade This Work</button>
+    </form>
+
+    <div id="preview" style="display:none; margin-top:1rem;"></div>
+    <div id="message" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="capture.js" type="module"></script>
+</body>
+</html>

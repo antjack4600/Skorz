@@ -1,0 +1,186 @@
+/**
+ * Skors — Capture student work
+ *
+ * Loads saved assignments, lets the teacher pick one, enter a student name,
+ * and capture a photo or video of the completed work. In scantron mode the
+ * app expects a bubble sheet. The media record is saved locally and the app
+ * navigates to the review screen.
+ */
+
+import { getDrafts } from '../src/draft-store.mjs';
+import { createMediaRecord, updateMediaRecord } from '../src/media-store.mjs';
+
+const form = document.getElementById('captureForm');
+const studentNameInput = document.getElementById('studentName');
+const assignmentSelect = document.getElementById('assignmentSelect');
+const scantronMode = document.getElementById('scantronMode');
+const scantronHint = document.getElementById('scantronHint');
+const takePhotoBtn = document.getElementById('takePhoto');
+const recordVideoBtn = document.getElementById('recordVideo');
+const mediaFile = document.getElementById('mediaFile');
+const preview = document.getElementById('preview');
+const messageEl = document.getElementById('message');
+
+let selectedFile = null;
+
+/**
+ * Show a temporary message.
+ */
+function showMessage(text, type = 'info') {
+  messageEl.textContent = text;
+  messageEl.className = `message ${type}`;
+  setTimeout(() => { messageEl.textContent = ''; }, 5000);
+}
+
+/**
+ * Load saved assignments into the assignment select.
+ */
+async function loadAssignments() {
+  const drafts = getDrafts();
+  const assignments = drafts.filter((d) => d.type === 'assignment');
+  assignmentSelect.innerHTML = '<option value="">Select an assignment</option>';
+  assignments.forEach((a) => {
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = `${a.name} (${a.subject}, Grade ${a.gradeLevel})`;
+    assignmentSelect.appendChild(opt);
+  });
+}
+
+/**
+ * Handle scantron mode toggle.
+ */
+scantronMode.addEventListener('change', () => {
+  scantronHint.style.display = scantronMode.checked ? 'block' : 'none';
+});
+
+/**
+ * Take a photo using the device camera.
+ */
+takePhotoBtn.addEventListener('click', async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const track = stream.getVideoTracks()[0];
+    const imageCapture = new ImageCapture(track);
+    const photo = await imageCapture.takePhoto();
+    track.stop();
+    stream.getTracks().forEach((t) => t.stop());
+
+    selectedFile = photo;
+    showPreview(photo);
+    showMessage('Photo captured. Review it below, then submit.');
+  } catch (err) {
+    // Fallback: let the user pick a file manually
+    showMessage('Camera access not available. Please choose a file instead.', 'error');
+    mediaFile.click();
+  }
+});
+
+/**
+ * Record a short video using the device camera.
+ */
+recordVideoBtn.addEventListener('click', async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      selectedFile = blob;
+      showPreview(blob);
+      showMessage('Video captured. Review it below, then submit.');
+      stream.getTracks().forEach((t) => t.stop());
+    };
+
+    recorder.start();
+    setTimeout(() => { recorder.stop(); }, 10000); // 10 second max for now
+    showMessage('Recording video (max 10 seconds)...');
+  } catch (err) {
+    showMessage('Camera access not available. Please choose a file instead.', 'error');
+    mediaFile.click();
+  }
+});
+
+/**
+ * Handle file picker selection.
+ */
+mediaFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    selectedFile = file;
+    showPreview(file);
+    showMessage(`Selected ${file.name}.`);
+  }
+});
+
+/**
+ * Show a preview of the captured media.
+ */
+function showPreview(file) {
+  preview.style.display = 'block';
+  preview.innerHTML = '';
+  if (file.type.startsWith('image/')) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.alt = 'Captured student work';
+    img.style.maxWidth = '100%';
+    img.style.border = '1px solid #ccc';
+    preview.appendChild(img);
+  } else if (file.type.startsWith('video/')) {
+    const vid = document.createElement('video');
+    vid.src = URL.createObjectURL(file);
+    vid.controls = true;
+    vid.style.maxWidth = '100%';
+    preview.appendChild(vid);
+  }
+}
+
+/**
+ * Handle form submission — create media record and go to review.
+ */
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  messageEl.textContent = '';
+
+  const studentName = studentNameInput.value.trim();
+  const assignmentId = assignmentSelect.value;
+
+  if (!studentName) {
+    showMessage('Please enter a student name.', 'error');
+    return;
+  }
+  if (!assignmentId) {
+    showMessage('Please select an assignment.', 'error');
+    return;
+  }
+  if (!selectedFile) {
+    showMessage('Please capture or select a photo or video.', 'error');
+    return;
+  }
+
+  const type = selectedFile.type.startsWith('video/') ? 'video' : 'photo';
+  const record = createMediaRecord({ assignmentId, studentName, type });
+
+  // Save the file reference locally (URL for preview; in production this
+  // would be persisted to IndexedDB or the device file system).
+  updateMediaRecord(record.id, {
+    localPath: URL.createObjectURL(selectedFile),
+    status: 'ready',
+  });
+
+  // Store the media record id so the review page can pick it up.
+  sessionStorage.setItem('skors_current_media_id', record.id);
+  sessionStorage.setItem('skors_current_assignment_id', assignmentId);
+
+  showMessage('Work captured. Proceeding to grade review...', 'success');
+
+  // Navigate to review page
+  setTimeout(() => {
+    window.location.href = 'review.html';
+  }, 800);
+});
+
+// Initialize
+loadAssignments();
