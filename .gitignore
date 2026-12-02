@@ -4,3 +4,4 @@ session-artifacts/
 .secrets/
 *.odt
 exports/
+release/
