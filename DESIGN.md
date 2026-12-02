@@ -22,12 +22,13 @@ The user can then choose to upload both files to email or to their school manage
 
 ### Goals
 - Teacher enters assignment metadata before capture: name, subject, grade level, total points possible, points per question
-- Teacher supplies the correct answer key as an image, PDF, or text file
-- Teacher captures student work as photo or video from the phone
+- Teacher supplies the correct answer key as an image, PDF, or text file — including a **filled-in bubble (scantron) sheet** as the answer key image
+- Teacher captures student work as photo or video from the phone — **bubble-sheet photos work as scantron input**
 - App reads/grades student work against the answer key and proposes:
   - raw score out of total points possible
   - per-question correctness (correct / incorrect / blank)
   - comments per question
+  - For bubble sheets: detected filled bubbles per question, compared to the answer key bubbles
 - Teacher reviews and confirms before anything is written
 - App writes `.xlsx` grade spreadsheet (Excel/Google Sheets/LibreOffice compatible)
 - App writes `.txt` incorrect-answers notes file (student name, date, question, wrong answer)
@@ -60,6 +61,7 @@ Step 1 — Create assignment
 Step 2 — Capture student work
   - Select student name (or enter manually)
   - Take photo OR record video of the completed assignment
+  - **Scantron mode:** photograph a flat, well-lit bubble sheet so bubbles are clearly detectable
 
 Step 3 — App grades
   - Compares student answers to answer key
@@ -92,6 +94,7 @@ Step 6 — Export (optional)
   - fail < 70; C = 70–79; B = 80–89; A = 90–100
 - Caller-supplied letter/passed/level are ignored and re-derived from the percent
 - No grade path bypasses this authority
+- **Scantron / bubble sheets:** The app detects which bubble is filled for each question on both the answer key and the student's sheet. A question is correct when the student's filled bubble matches the key's filled bubble. Blank (no bubble filled) counts as incorrect. Multiple bubbles filled on one question counts as incorrect unless the key also has multiple bubbles for that question.
 
 ---
 
@@ -106,9 +109,10 @@ Step 6 — Export (optional)
   gradeLevel: string
   totalPointsPossible: number
   pointsPerQuestion: { [questionId: string]: number }
-  answerKeyType: "image" | "pdf" | "text"
+  answerKeyType: "image" | "pdf" | "text" | "bubble-sheet"
   answerKeyPath: string       // local file reference
   answerKeyText: string       // OCR-extracted or typed correct answers
+  answerKeyBubbles?: { [questionId: string]: string }  // detected bubble letters for bubble-sheet keys
   createdAt: ISO date string
 }
 ```
@@ -126,9 +130,10 @@ Step 6 — Export (optional)
   percent: number
   letter: string
   passed: boolean
-  perQuestion: { [questionId: string]: { correct: boolean, points: number, comment: string } }
+  perQuestion: { [questionId: string]: { correct: boolean, points: number, comment: string, studentBubble?: string, keyBubble?: string } }
   incorrectNotes: string[]    // for .txt file
   mediaPath: string           // original photo/video reference
+  isBubbleSheet: boolean      // true if this was a scantron bubble-sheet grading
   confirmedBy: string         // teacher who confirmed
   confirmedAt: ISO date string
   exportedToEmail: boolean
@@ -168,7 +173,7 @@ Cloud/server pieces (Option C central grading) are deferred until cloud services
 
 - Central server endpoint to receive uploads
 - `verifyIdToken` + role checks on server
-- AI vision to read handwritten answers from images/video
+- **AI vision / bubble detection:** automatically detect filled bubbles from scantron photos and read handwritten answers from images/video
 - AI essay/story grading against rubric
 - SMS import integration
 - Email upload integration
