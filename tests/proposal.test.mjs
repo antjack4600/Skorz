@@ -60,6 +60,39 @@ test('blank student bubble counts as incorrect', () => {
   assert.equal(p.perQuestion.q1.correct, false);
   assert.equal(p.incorrectNotes.length, 1);
 });
+
+test('bubble-sheet score is derived from bubble matches, not supplied raw points', () => {
+  const p = createProposal({
+    assignment: {
+      answerKeyType: 'bubble-sheet',
+      answerKeyBubbles: { q1: 'A', q2: 'B' },
+      totalPointsPossible: 10,
+      pointsPerQuestion: { q1: 5, q2: 5 },
+    },
+    mediaRecord: { id: 'm6', studentName: 'Pat' },
+    rawPointsEarned: 10,
+    studentBubbles: { q1: 'A', q2: 'C' },
+  });
+  assert.equal(p.pointsEarned, 5);
+  assert.equal(p.percent, 50);
+  assert.equal(p.letter, 'F');
+});
+
+test('multiple student bubbles count as incorrect', () => {
+  const p = createProposal({
+    assignment: {
+      answerKeyType: 'bubble-sheet',
+      answerKeyBubbles: { q1: 'A' },
+      totalPointsPossible: 5,
+      pointsPerQuestion: { q1: 5 },
+    },
+    mediaRecord: { id: 'm7', studentName: 'Sam' },
+    studentBubbles: { q1: 'multiple' },
+  });
+  assert.equal(p.perQuestion.q1.correct, false);
+  assert.equal(p.pointsEarned, 0);
+  assert.equal(p.incorrectNotes[0].wrongAnswer, 'multiple');
+});
 test('proposal is not confirmed by default', () => {
   const p = createProposal({
     assignment: { totalPointsPossible: 10, pointsPerQuestion: { q1: 10 } },

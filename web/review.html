@@ -10,14 +10,19 @@
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <header>
-    <h1>Skorz</h1>
-    <p>Review and confirm the proposed grade</p>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
+      </div>
+      <p>Review student work and confirm the score</p>
+      <nav aria-label="Main navigation"><a href="assignment-form.html">Assignment</a><a href="capture.html">Capture work</a><a href="review.html" aria-current="page">Review</a></nav>
+    </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <div id="loading" style="display:none;">Loading proposal…</div>
 
-    <form id="reviewForm" novalidate style="display:none;">
+    <form id="reviewForm" style="display:none;">
       <fieldset>
         <legend>Student &amp; Assignment</legend>
         <p><strong>Student:</strong> <span id="reviewStudentName"></span></p>
@@ -27,15 +32,21 @@
       </fieldset>
 
       <fieldset>
-        <legend>Proposed Score</legend>
+        <legend>Manual Review</legend>
+        <p id="gradingModeNotice" class="notice">Review the captured work and enter each question’s points. Automatic handwriting and bubble detection is not available yet.</p>
+        <h3>Student work</h3>
+        <div id="workPreview" class="work-preview" aria-label="Captured student work"></div>
+        <h3>Answer key</h3>
+        <div id="answerKeyPreview" class="answer-key-preview" aria-label="Assignment answer key"></div>
         <p id="reviewScoreDisplay" style="font-size:2rem; font-weight:bold; margin:1rem 0;"></p>
         <p><strong>Percent:</strong> <span id="reviewPercent"></span> &nbsp;|&nbsp; <strong>Letter:</strong> <span id="reviewLetter"></span> &nbsp;|&nbsp; <strong>Passed:</strong> <span id="reviewPassed"></span></p>
 
         <label for="teacherName">Your name (teacher)</label>
         <input type="text" id="teacherName" name="teacherName" required placeholder="e.g. Ms. Smith">
 
-        <label for="confirmedScore">Confirm or adjust points earned</label>
-        <input type="number" id="confirmedScore" name="confirmedScore" min="0" step="1">
+        <label for="confirmedScore">Points earned from question breakdown</label>
+        <input type="number" id="confirmedScore" name="confirmedScore" min="0" step="any" readonly aria-describedby="scoreHelp">
+        <p id="scoreHelp">Change the points in the question breakdown below.</p>
 
         <label for="teacherComment">Overall comment</label>
         <textarea id="teacherComment" name="teacherComment" rows="3"></textarea>

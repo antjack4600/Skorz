@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { saveDraft, getDrafts, getDraft, markDraftExported } from '../src/draft-store.mjs';
+
+const storage = new Map();
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, String(value)),
+  },
+});
+const { saveDraft, getDrafts, getDraft, markDraftExported } = await import('../src/draft-store.mjs');
 
 test('saves and retrieves drafts', () => {
   saveDraft({ id: 'd1', assignmentId: 'a1', status: 'pending' });
@@ -38,4 +47,16 @@ test('drafts are sorted by updatedAt descending', async () => {
   const drafts = getDrafts();
   assert.equal(drafts[0].id, 'd4'); // most recent first
   assert.ok(drafts[0].updatedAt >= drafts[1].updatedAt);
+});
+
+test('saveDraft reports local storage write failures without mutating memory', () => {
+  const before = getDrafts().length;
+  const original = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: original.getItem, setItem: () => { throw new Error('quota exceeded'); } },
+  });
+  assert.throws(() => saveDraft({ id: 'write-failure', status: 'pending' }), /Could not save local drafts/);
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });
+  assert.equal(getDrafts().length, before);
 });

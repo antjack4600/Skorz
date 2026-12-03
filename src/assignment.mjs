@@ -9,6 +9,7 @@
  */
 
 const VALID_ANSWER_KEY_TYPES = new Set(['image', 'pdf', 'text', 'bubble-sheet']);
+const VALID_BUBBLE_CHOICES = new Set(['A', 'B', 'C', 'D', 'E']);
 
 /**
  * Create a new assignment record.
@@ -80,12 +81,37 @@ export function validateAssignment(a) {
     errors.push('totalPointsPossible must be a positive number');
   }
 
+  const questionPoints = a.pointsPerQuestion && typeof a.pointsPerQuestion === 'object'
+    ? Object.values(a.pointsPerQuestion)
+    : [];
+  if (questionPoints.length === 0) {
+    errors.push('at least one question is required');
+  }
+  if (questionPoints.some((points) => !Number.isFinite(points) || points < 0)) {
+    errors.push('question points must be non-negative finite numbers');
+  }
+
   if (!VALID_ANSWER_KEY_TYPES.has(a.answerKeyType)) {
     errors.push(`answerKeyType must be one of ${[...VALID_ANSWER_KEY_TYPES].join(', ')}`);
   }
 
-  if (!a.answerKeyPath || String(a.answerKeyPath).trim() === '') {
-    errors.push('answerKeyPath is required');
+  const hasAnswerKeyFile = Boolean(a.answerKeyPath && String(a.answerKeyPath).trim());
+  const hasTypedTextKey = a.answerKeyType === 'text' && String(a.answerKeyText || '').trim() !== '';
+  if (a.answerKeyType === 'text' && !hasAnswerKeyFile && !hasTypedTextKey) {
+    errors.push('Provide a text answer key or select an answer key file');
+  } else if (['image', 'pdf'].includes(a.answerKeyType) && !hasAnswerKeyFile) {
+    errors.push('answerKeyPath is required for image and PDF keys');
+  }
+
+  if (a.answerKeyType === 'bubble-sheet') {
+    const questionIds = Object.keys(a.pointsPerQuestion || {});
+    const bubbles = a.answerKeyBubbles || {};
+    if (questionIds.length > 50) {
+      errors.push('bubble-sheet assignments support up to 50 questions');
+    }
+    if (questionIds.some((id) => !VALID_BUBBLE_CHOICES.has(bubbles[id]))) {
+      errors.push('Select an answer-key bubble from A to E for every question');
+    }
   }
 
   return {

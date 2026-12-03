@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Skorz logo</title>
+  <desc id="desc">Purple rounded-square scanning icon with a graded paper and green checkmark, beside the charcoal Skorz wordmark.</desc>
+  <defs>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B20BE8"/>
+      <stop offset="1" stop-color="#6500B8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App icon -->
+  <rect x="70" y="55" width="310" height="310" rx="58" fill="url(#purple)"/>
+
+  <!-- Scanning corner brackets -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M119 140 V112 Q119 95 137 95 H165"/>
+    <path d="M285 95 H313 Q331 95 331 113 V141"/>
+    <path d="M119 280 V308 Q119 326 137 326 H165"/>
+    <path d="M285 326 H313 Q331 326 331 308 V280"/>
+  </g>
+
+  <!-- Assignment sheet -->
+  <path d="M166 127 Q166 112 181 112 H274 L308 146 V281 Q308 296 293 296 H181 Q166 296 166 281 Z" fill="#FFFFFF"/>
+  <path d="M274 112 V135 Q274 146 285 146 H308" fill="#E9E5F0"/>
+  <g stroke="#B8B4C5" stroke-width="12" stroke-linecap="round">
+    <path d="M195 166 H264"/>
+    <path d="M195 198 H249"/>
+    <path d="M195 230 H229"/>
+  </g>
+
+  <!-- Grading check -->
+  <path d="M232 245 L253 266 L296 217" fill="none" stroke="#13C96A" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wordmark -->
+  <text x="435" y="267" fill="#191927" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="800" letter-spacing="-8">Skorz</text>
+</svg>

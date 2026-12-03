@@ -10,12 +10,17 @@
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <header>
-    <h1>Skorz</h1>
-    <p>Capture student work</p>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
+      </div>
+      <p>Capture student work</p>
+      <nav aria-label="Main navigation"><a href="assignment-form.html">Assignment</a><a href="capture.html" aria-current="page">Capture work</a><a href="review.html">Review</a></nav>
+    </div>
   </header>
 
-  <main id="main">
-    <form id="captureForm" novalidate>
+  <main id="main" tabindex="-1">
+    <form id="captureForm">
       <fieldset>
         <legend>Student</legend>
         <label for="studentName">Student name</label>
@@ -28,6 +33,7 @@
         <select id="assignmentSelect" name="assignmentId" required>
           <option value="">Select an assignment</option>
         </select>
+        <a id="printScantronSheet" class="secondary-action" target="_blank" rel="noopener" hidden>Print Skorz response sheet</a>
       </fieldset>
 
       <fieldset>
@@ -50,7 +56,7 @@
                accept="image/*,video/*">
       </fieldset>
 
-      <button type="submit">Grade This Work</button>
+      <button type="submit">Review Work</button>
     </form>
 
     <div id="preview" style="display:none; margin-top:1rem;"></div>

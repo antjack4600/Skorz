@@ -37,9 +37,7 @@
         "AppImage"
       ],
       "category": "Education",
-      "icon": "assets/icon.png",
-      "desktopName": "skorz",
-      "syncDesktopName": true
+      "icon": "assets/icon.png"
     },
     "win": {
       "target": [

@@ -8,6 +8,12 @@
 
 const MEDIA_KEY = 'skorz_media';
 let media = [];
+let loadError = null;
+
+/** Create a readable persistence error while retaining the original cause. */
+function persistenceError(action, cause) {
+  return new Error(`Could not ${action} captured-work records. Check device storage and try again.`, { cause });
+}
 
 /**
  * Load media records from persistent storage.
@@ -16,22 +22,29 @@ function loadMedia() {
   try {
     const raw = localStorage.getItem(MEDIA_KEY);
     if (raw) {
-      media = JSON.parse(raw);
+      const loaded = JSON.parse(raw);
+      if (!Array.isArray(loaded)) throw new Error('Saved media records are not a list.');
+      media = loaded;
     }
-  } catch (_err) {
+  } catch (err) {
     media = [];
+    loadError = persistenceError('read', err);
   }
 }
 
 /**
  * Save media records to persistent storage.
  */
-function saveMedia() {
+function saveMedia(nextMedia) {
   try {
-    localStorage.setItem(MEDIA_KEY, JSON.stringify(media));
-  } catch (_err) {
-    // Storage may be unavailable in private mode; silently continue.
+    localStorage.setItem(MEDIA_KEY, JSON.stringify(nextMedia));
+  } catch (err) {
+    throw persistenceError('save', err);
   }
+}
+
+function ensureMediaLoaded() {
+  if (loadError) throw loadError;
 }
 
 loadMedia();
@@ -46,6 +59,7 @@ loadMedia();
  * @returns {Object} MediaRecord { id, assignmentId, studentName, type, capturedAt, localPath, status }
  */
 export function createMediaRecord({ assignmentId, studentName, type }) {
+  ensureMediaLoaded();
   const record = {
     id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
     assignmentId,
@@ -55,8 +69,9 @@ export function createMediaRecord({ assignmentId, studentName, type }) {
     localPath: null,
     status: 'captured',
   };
-  media.push(record);
-  saveMedia();
+  const nextMedia = [...media, record];
+  saveMedia(nextMedia);
+  media = nextMedia;
   return record;
 }
 
@@ -67,6 +82,7 @@ export function createMediaRecord({ assignmentId, studentName, type }) {
  * @returns {Object|undefined}
  */
 export function getMediaRecord(id) {
+  ensureMediaLoaded();
   return media.find((m) => m.id === id);
 }
 
@@ -77,13 +93,16 @@ export function getMediaRecord(id) {
  * @param {Object} updates
  */
 export function updateMediaRecord(id, updates) {
+  ensureMediaLoaded();
   const record = media.find((m) => m.id === id);
   if (!record) {
     throw new Error(`Media record not found: ${id}`);
   }
-  Object.assign(record, updates);
-  saveMedia();
-  return record;
+  const updatedRecord = { ...record, ...updates };
+  const nextMedia = media.map((item) => item.id === id ? updatedRecord : item);
+  saveMedia(nextMedia);
+  media = nextMedia;
+  return updatedRecord;
 }
 
 /**
@@ -93,5 +112,6 @@ export function updateMediaRecord(id, updates) {
  * @returns {Object[]}
  */
 export function getMediaForAssignment(assignmentId) {
+  ensureMediaLoaded();
   return media.filter((m) => m.assignmentId === assignmentId);
 }

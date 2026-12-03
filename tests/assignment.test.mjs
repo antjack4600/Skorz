@@ -42,6 +42,23 @@ test('accepts bubble-sheet answer key type', () => {
   assert.equal(a.answerKeyType, 'bubble-sheet');
   assert.equal(a.answerKeyBubbles.q1, 'A');
 });
+
+test('requires an A-E bubble key for every bubble-sheet question', () => {
+  const assignment = createAssignment({
+    name: 'Scantron Quiz',
+    subject: 'Math',
+    gradeLevel: '5',
+    totalPointsPossible: 5,
+    pointsPerQuestion: { q1: 5 },
+    answerKeyType: 'bubble-sheet',
+    answerKeyPath: '',
+    answerKeyText: '',
+    answerKeyBubbles: { q1: '' },
+  });
+  const result = validateAssignment(assignment);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes('A to E')));
+});
 test('rejects missing name', () => {
   const base = createAssignment({ name: '', subject: 'S', gradeLevel: '5', totalPointsPossible: 10, pointsPerQuestion: {}, answerKeyType: 'text', answerKeyPath: '', answerKeyText: '' });
   const { valid, errors } = validateAssignment(base);

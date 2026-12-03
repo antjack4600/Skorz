@@ -95,6 +95,44 @@ export async function writeGradeXlsx(result, assignment) {
     letterCell.font = { color: { argb: 'FF2E7D32' }, bold: true };
   }
 
+  const detailSheet = workbook.addWorksheet('Question Details');
+  const detailHeaders = [
+    'Question',
+    'Correct',
+    'Points Earned',
+    'Points Possible',
+    'Student Bubble',
+    'Answer Key Bubble',
+    'Student Answer',
+    'Correct Answer',
+    'Comment',
+  ];
+  const detailHeader = detailSheet.addRow(detailHeaders);
+  detailHeader.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  detailHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF102D55' } };
+  detailHeader.eachCell((cell) => {
+    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+  });
+
+  for (const [questionId, detail] of Object.entries(result.perQuestion || {})) {
+    detailSheet.addRow([
+      questionId,
+      detail.correct ? 'Yes' : 'No',
+      Number.isFinite(detail.points) ? detail.points : 0,
+      Number.isFinite(assignment.pointsPerQuestion?.[questionId])
+        ? assignment.pointsPerQuestion[questionId]
+        : '',
+      detail.studentBubble || '',
+      detail.keyBubble || '',
+      detail.wrongAnswer || '',
+      detail.correctAnswer || '',
+      detail.comment || '',
+    ]);
+  }
+
+  detailSheet.columns = [18, 12, 16, 18, 18, 22, 32, 32, 48].map((width) => ({ width }));
+  detailSheet.views = [{ state: 'frozen', ySplit: 1 }];
+
   // Auto-size columns
   sheet.columns = headers.map((h) => ({ width: Math.max(h.length + 2, 15) }));
 

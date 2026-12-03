@@ -8,6 +8,7 @@
 
 import { createAssignment, validateAssignment } from '../src/assignment.mjs';
 import { saveDraft } from '../src/draft-store.mjs';
+import { saveLocalBlob } from '../src/blob-store.mjs';
 
 const form = document.getElementById('assignmentForm');
 const pointsList = document.getElementById('pointsList');
@@ -15,6 +16,8 @@ const addQuestionBtn = document.getElementById('addQuestion');
 const answerKeyType = document.getElementById('answerKeyType');
 const answerKeyFile = document.getElementById('answerKeyFile');
 const answerKeyText = document.getElementById('answerKeyText');
+const answerKeyTextLabel = document.getElementById('answerKeyTextLabel');
+const answerKeyFileHelp = document.getElementById('answerKeyFileHelp');
 const messageEl = document.getElementById('message');
 
 let questionCount = 0;
@@ -28,15 +31,43 @@ function addQuestionRow() {
 
   const row = document.createElement('div');
   row.className = 'question-row';
-  row.innerHTML = `
-    <label>Question ${questionCount}</label>
-    <input type="number" name="points_${qId}" value="0" min="0" step="1"
-           placeholder="points">
-    <input type="hidden" name="qid_${qId}" value="${qId}">
-    <button type="button" class="remove-question">Remove</button>
-  `;
+    const questionLabel = document.createElement('label');
+    questionLabel.textContent = `Question ${questionCount}`;
+    questionLabel.htmlFor = `points-${qId}`;
+    const pointsInput = document.createElement('input');
+    pointsInput.id = `points-${qId}`;
+    pointsInput.name = `points_${qId}`;
+    pointsInput.type = 'number';
+    pointsInput.value = '0';
+    pointsInput.min = '0';
+    pointsInput.step = 'any';
+    pointsInput.placeholder = 'points';
+    const keyBubbleLabel = document.createElement('label');
+    keyBubbleLabel.className = 'key-bubble-label visually-hidden';
+    keyBubbleLabel.htmlFor = `key-bubble-${qId}`;
+    keyBubbleLabel.textContent = `Answer-key bubble for question ${questionCount}`;
+    const keyBubbleSelect = document.createElement('select');
+    keyBubbleSelect.id = `key-bubble-${qId}`;
+    keyBubbleSelect.name = `keyBubble_${qId}`;
+    keyBubbleSelect.className = 'key-bubble-select';
+    const keyOptions = [['', 'Key bubble'], ...['A', 'B', 'C', 'D', 'E'].map((choice) => [choice, choice])];
+    keyOptions.forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      keyBubbleSelect.appendChild(option);
+    });
+    const questionIdInput = document.createElement('input');
+    questionIdInput.type = 'hidden';
+    questionIdInput.name = `qid_${qId}`;
+    questionIdInput.value = qId;
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'remove-question';
+    removeButton.textContent = 'Remove';
+    row.append(questionLabel, pointsInput, keyBubbleLabel, keyBubbleSelect, questionIdInput, removeButton);
 
-  row.querySelector('.remove-question').addEventListener('click', () => {
+    removeButton.addEventListener('click', () => {
     row.remove();
   });
 
@@ -44,6 +75,28 @@ function addQuestionRow() {
 }
 
 addQuestionBtn.addEventListener('click', addQuestionRow);
+
+/** Keep the selected answer-key source and its requirement in sync. */
+function updateAnswerKeyRequirements() {
+  const isText = answerKeyType.value === 'text';
+  const isBubbleSheet = answerKeyType.value === 'bubble-sheet';
+  answerKeyFile.required = !isText && !isBubbleSheet;
+  answerKeyText.required = isText;
+  document.querySelectorAll('.key-bubble-label, .key-bubble-select').forEach((field) => {
+    field.hidden = !isBubbleSheet;
+    field.required = isBubbleSheet && field.classList.contains('key-bubble-select');
+  });
+  answerKeyText.hidden = isBubbleSheet;
+  answerKeyTextLabel.hidden = isBubbleSheet;
+  answerKeyFileHelp.textContent = isText
+    ? 'Type the correct answers below, or attach a text file.'
+    : isBubbleSheet
+      ? 'Choose the correct A–E bubble for every question. You may attach the filled key sheet for reference.'
+      : 'Choose an answer-key file. The file is stored locally on this device.';
+}
+
+answerKeyType.addEventListener('change', updateAnswerKeyRequirements);
+updateAnswerKeyRequirements();
 
 /**
  * Show a temporary message to the user.
@@ -84,6 +137,11 @@ function collectFormData() {
   }
 
   const answerKeyBubbles = answerKeyTypeVal === 'bubble-sheet' ? {} : undefined;
+  if (answerKeyBubbles) {
+    for (const qid of Object.keys(pointsPerQuestion)) {
+      answerKeyBubbles[qid] = formData.get(`keyBubble_${qid}`) || '';
+    }
+  }
 
   return {
     name,
@@ -101,11 +159,15 @@ function collectFormData() {
 /**
  * Handle form submission.
  */
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   messageEl.textContent = '';
 
   const params = collectFormData();
+  const file = answerKeyFile.files?.[0];
+  if (file && params.answerKeyType === 'text' && !String(params.answerKeyText).trim()) {
+    params.answerKeyText = await file.text();
+  }
   const { valid, errors } = validateAssignment(params);
 
   if (!valid) {
@@ -114,10 +176,26 @@ form.addEventListener('submit', (event) => {
   }
 
   const assignment = createAssignment(params);
-  saveDraft({ ...assignment, type: 'assignment', status: 'pending' });
+  if (file) {
+    try {
+      await saveLocalBlob('answer-key', assignment.id, file);
+      assignment.answerKeyPath = `indexeddb://answer-key/${assignment.id}`;
+    } catch (err) {
+      showMessage(`Could not save the answer key on this device: ${err.message}`, 'error');
+      answerKeyFile.focus();
+      return;
+    }
+  }
+  try {
+    saveDraft({ ...assignment, type: 'assignment', status: 'pending' });
+  } catch (err) {
+    showMessage(`Assignment was not saved: ${err.message}`, 'error');
+    return;
+  }
 
   showMessage(`Assignment "${assignment.name}" created. Next: capture student work.`, 'success');
   form.reset();
   pointsList.innerHTML = '';
   questionCount = 0;
+  updateAnswerKeyRequirements();
 });

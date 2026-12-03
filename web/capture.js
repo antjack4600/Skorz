@@ -9,10 +9,12 @@
 
 import { getDrafts } from '../src/draft-store.mjs';
 import { createMediaRecord, updateMediaRecord } from '../src/media-store.mjs';
+import { saveLocalBlob } from '../src/blob-store.mjs';
 
 const form = document.getElementById('captureForm');
 const studentNameInput = document.getElementById('studentName');
 const assignmentSelect = document.getElementById('assignmentSelect');
+const printScantronSheet = document.getElementById('printScantronSheet');
 const scantronMode = document.getElementById('scantronMode');
 const scantronHint = document.getElementById('scantronHint');
 const takePhotoBtn = document.getElementById('takePhoto');
@@ -36,22 +38,54 @@ function showMessage(text, type = 'info') {
  * Load saved assignments into the assignment select.
  */
 async function loadAssignments() {
-  const drafts = getDrafts();
-  const assignments = drafts.filter((d) => d.type === 'assignment');
-  assignmentSelect.innerHTML = '<option value="">Select an assignment</option>';
-  assignments.forEach((a) => {
-    const opt = document.createElement('option');
-    opt.value = a.id;
-    opt.textContent = `${a.name} (${a.subject}, Grade ${a.gradeLevel})`;
-    assignmentSelect.appendChild(opt);
-  });
+  try {
+    const drafts = getDrafts();
+    const assignments = drafts.filter((d) => d.type === 'assignment');
+    assignmentSelect.innerHTML = '<option value="">Select an assignment</option>';
+    assignments.forEach((a) => {
+      const opt = document.createElement('option');
+      opt.value = a.id;
+      opt.dataset.answerKeyType = a.answerKeyType;
+      opt.textContent = `${a.name} (${a.subject}, Grade ${a.gradeLevel})`;
+      assignmentSelect.appendChild(opt);
+    });
+    if (assignments.length === 0) {
+      showMessage('No saved assignments yet. Create an assignment first.', 'info');
+    }
+    syncScantronMode();
+  } catch (err) {
+    showMessage(`Saved assignments are unavailable: ${err.message}`, 'error');
+    assignmentSelect.disabled = true;
+  }
 }
+
+/** Match the capture guidance to the selected assignment's answer-key type. */
+function syncScantronMode() {
+  const selectedOption = assignmentSelect.selectedOptions[0];
+  const isBubbleSheet = selectedOption?.dataset.answerKeyType === 'bubble-sheet';
+  printScantronSheet.hidden = !isBubbleSheet;
+  recordVideoBtn.hidden = isBubbleSheet;
+  mediaFile.accept = isBubbleSheet ? 'image/*' : 'image/*,video/*';
+  if (isBubbleSheet) {
+    printScantronSheet.href = `scantron-sheet.html?assignmentId=${encodeURIComponent(assignmentSelect.value)}`;
+  }
+  if (isBubbleSheet) scantronMode.checked = true;
+  else if (scantronMode.disabled) scantronMode.checked = false;
+  scantronMode.disabled = isBubbleSheet;
+  const showGuidance = isBubbleSheet || scantronMode.checked;
+  scantronHint.style.display = showGuidance ? 'block' : 'none';
+  scantronHint.textContent = isBubbleSheet
+    ? 'Print the Skorz response sheet, fill one bubble per question, then photograph the full page flat and well lit with all four corner squares visible. Review detected answers before confirming.'
+    : 'Photograph a flat, well-lit bubble sheet so the filled choices are easy to read.';
+}
+
+assignmentSelect.addEventListener('change', syncScantronMode);
 
 /**
  * Handle scantron mode toggle.
  */
 scantronMode.addEventListener('change', () => {
-  scantronHint.style.display = scantronMode.checked ? 'block' : 'none';
+  syncScantronMode();
 });
 
 /**
@@ -59,7 +93,7 @@ scantronMode.addEventListener('change', () => {
  */
 takePhotoBtn.addEventListener('click', async () => {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
     const track = stream.getVideoTracks()[0];
     const imageCapture = new ImageCapture(track);
     const photo = await imageCapture.takePhoto();
@@ -81,7 +115,7 @@ takePhotoBtn.addEventListener('click', async () => {
  */
 recordVideoBtn.addEventListener('click', async () => {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
     const recorder = new MediaRecorder(stream);
     const chunks = [];
 
@@ -159,16 +193,31 @@ form.addEventListener('submit', async (event) => {
     showMessage('Please capture or select a photo or video.', 'error');
     return;
   }
+  const isBubbleSheet = assignmentSelect.selectedOptions[0]?.dataset.answerKeyType === 'bubble-sheet';
+  if (isBubbleSheet && !selectedFile.type.startsWith('image/')) {
+    showMessage('Bubble-sheet grading needs a photo of the printed Skorz sheet.', 'error');
+    return;
+  }
 
   const type = selectedFile.type.startsWith('video/') ? 'video' : 'photo';
-  const record = createMediaRecord({ assignmentId, studentName, type });
+  let record;
+  try {
+    record = createMediaRecord({ assignmentId, studentName, type });
+  } catch (err) {
+    showMessage(`Captured work was not saved: ${err.message}`, 'error');
+    return;
+  }
 
-  // Save the file reference locally (URL for preview; in production this
-  // would be persisted to IndexedDB or the device file system).
-  updateMediaRecord(record.id, {
-    localPath: URL.createObjectURL(selectedFile),
-    status: 'ready',
-  });
+  try {
+    await saveLocalBlob('media', record.id, selectedFile);
+    updateMediaRecord(record.id, {
+      localPath: `indexeddb://media/${record.id}`,
+      status: 'ready',
+    });
+  } catch (err) {
+    showMessage(`Could not save student work on this device: ${err.message}`, 'error');
+    return;
+  }
 
   // Store the media record id so the review page can pick it up.
   sessionStorage.setItem('skorz_current_media_id', record.id);

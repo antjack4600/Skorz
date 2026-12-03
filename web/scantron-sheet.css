@@ -1,0 +1,36 @@
+@page { size: letter portrait; margin: 0; }
+
+.scantron-print-body { background: #e7ebf0; color: #111; }
+.scantron-print-body main { max-width: 880px; }
+.print-controls { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.response-sheet {
+  position: relative;
+  width: 816px;
+  height: 1056px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #b7c0cb;
+  background: #fff;
+  color: #111;
+  font: 13px/1.2 Arial, sans-serif;
+}
+.sheet-title { position: absolute; left: 50px; top: 48px; margin: 0; font-size: 26px; }
+.sheet-assignment { position: absolute; left: 50px; top: 82px; margin: 0; font-size: 16px; }
+.sheet-subject { position: absolute; left: 50px; top: 106px; margin: 0; }
+.sheet-student { position: absolute; left: 50px; top: 132px; right: 50px; display: flex; align-items: end; gap: 10px; }
+.sheet-student span { border-bottom: 1px solid #111; height: 22px; flex: 1; }
+.sheet-instructions { position: absolute; left: 50px; top: 151px; margin: 0; color: #333; }
+.registration-marker { position: absolute; width: 26px; height: 26px; background: #000; }
+.scantron-question { position: absolute; height: 24px; white-space: nowrap; }
+.scantron-question-number { position: absolute; left: 0; top: 2px; width: 90px; font-weight: 700; }
+.scantron-bubble { position: absolute; display: block; width: 18px; height: 18px; border: 1.5px solid #111; border-radius: 50%; transform: translate(-50%, -50%); }
+.scantron-choice-label { position: absolute; font-size: 10px; text-align: center; transform: translateX(-50%); }
+.sheet-footer { position: absolute; left: 50px; right: 50px; bottom: 48px; text-align: center; color: #555; font-size: 10px; }
+
+@media print {
+  body.scantron-print-body { background: #fff; }
+  .scantron-print-body main { max-width: none; margin: 0; padding: 0; }
+  .print-controls { display: none; }
+  .response-sheet { margin: 0; border: 0; transform: none !important; print-color-adjust: exact; }
+}
+

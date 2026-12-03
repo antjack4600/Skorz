@@ -6,15 +6,21 @@
  * saves the confirmed result to the local draft store.
  */
 
-import { getDrafts, saveDraft, markDraftExported } from '../src/draft-store.mjs';
+import { getDrafts, saveDraft } from '../src/draft-store.mjs';
 import { getMediaRecord } from '../src/media-store.mjs';
 import { gradeFromRaw } from '../src/grading.mjs';
+import { getLocalBlob } from '../src/blob-store.mjs';
+import { createProposal } from '../src/proposal.mjs';
+import { readBubbleSheetImage } from './scantron-reader.mjs';
 
 const form = document.getElementById('reviewForm');
 const loading = document.getElementById('loading');
 const messageEl = document.getElementById('message');
 const questionBreakdown = document.getElementById('questionBreakdown');
 const incorrectNotesEl = document.getElementById('incorrectNotes');
+const workPreview = document.getElementById('workPreview');
+const answerKeyPreview = document.getElementById('answerKeyPreview');
+const gradingModeNotice = document.getElementById('gradingModeNotice');
 
 const reviewStudentName = document.getElementById('reviewStudentName');
 const reviewAssignmentName = document.getElementById('reviewAssignmentName');
@@ -47,29 +53,152 @@ function showMessage(text, type = 'info') {
 function renderBreakdown(pointsPerQuestion, existingPerQuestion = {}) {
   questionBreakdown.innerHTML = '';
   const ids = Object.keys(pointsPerQuestion);
-  ids.forEach((qId) => {
+  ids.forEach((qId, index) => {
     const pointsPossible = pointsPerQuestion[qId] || 0;
-    const existing = existingPerQuestion[qId] || { correct: true, points: pointsPossible, comment: '' };
+    const existing = existingPerQuestion[qId] || { correct: null, points: 0, comment: '' };
+    const isBubbleSheet = currentAssignment.answerKeyType === 'bubble-sheet';
 
     const row = document.createElement('div');
-    row.style.display = 'flex';
-    row.style.alignItems = 'center';
-    row.style.gap = '0.5rem';
-    row.style.marginBottom = '0.5rem';
-    row.style.padding = '0.5rem';
-    row.style.border = '1px solid #ddd';
-    row.style.borderRadius = '4px';
-
-    row.innerHTML = `
-      <label style="width:120px; font-size:0.9rem;">${qId}</label>
-      <input type="number" name="points_${qId}" value="${existing.points}" min="0" max="${pointsPossible}" step="1" style="width:80px;">
-      <span style="font-size:0.85rem; color:#666;">of ${pointsPossible}</span>
-      <select name="correct_${qId}" style="width:100px;">
-        <option value="true" ${existing.correct ? 'selected' : ''}>Correct</option>
-        <option value="false" ${!existing.correct ? 'selected' : ''}>Incorrect</option>
-      </select>
-      <input type="text" name="comment_${qId}" value="${existing.comment || ''}" placeholder="Comment" style="flex:1;">
-    `;
+    row.className = 'review-question-row';
+    const pointsId = `question-points-${index + 1}`;
+    const correctnessId = `question-correct-${index + 1}`;
+    const commentId = `question-comment-${index + 1}`;
+    const wrongAnswerId = `student-answer-${index + 1}`;
+    const correctAnswerId = `key-answer-${index + 1}`;
+    const detectionId = `bubble-detection-${index + 1}`;
+    const questionLabel = document.createElement('label');
+    questionLabel.className = 'question-label';
+    questionLabel.htmlFor = pointsId;
+    questionLabel.textContent = qId;
+    const pointsInput = document.createElement('input');
+    pointsInput.id = pointsId;
+    pointsInput.name = `points_${qId}`;
+    pointsInput.type = 'number';
+    pointsInput.value = String(existing.points ?? 0);
+    pointsInput.min = '0';
+    pointsInput.max = String(pointsPossible);
+    pointsInput.step = 'any';
+    pointsInput.className = 'question-points';
+    const bubbleLabel = document.createElement('label');
+    const bubbleId = `student-bubble-${index + 1}`;
+    bubbleLabel.htmlFor = bubbleId;
+    bubbleLabel.textContent = `Student bubble for ${qId}`;
+    bubbleLabel.hidden = !isBubbleSheet;
+    const bubbleSelect = document.createElement('select');
+    bubbleSelect.id = bubbleId;
+    bubbleSelect.name = `studentBubble_${qId}`;
+    bubbleSelect.className = 'student-bubble-select';
+    bubbleSelect.hidden = !isBubbleSheet;
+    const bubbleOptions = [
+      ['__unreviewed__', 'Read bubble…'],
+      ['', 'No bubble'],
+      ...['A', 'B', 'C', 'D', 'E'].map((choice) => [choice, choice]),
+      ['multiple', 'Multiple bubbles'],
+    ];
+    bubbleOptions.forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      bubbleSelect.appendChild(option);
+    });
+    const keyBubbleText = document.createElement('span');
+    keyBubbleText.className = 'key-bubble-value';
+    keyBubbleText.textContent = isBubbleSheet ? `Key: ${currentAssignment.answerKeyBubbles[qId]}` : '';
+    keyBubbleText.hidden = !isBubbleSheet;
+    const detectionBadge = document.createElement('span');
+    detectionBadge.id = detectionId;
+    detectionBadge.className = 'bubble-detection-badge';
+    detectionBadge.hidden = !isBubbleSheet;
+    const possibleText = document.createElement('span');
+    possibleText.textContent = `of ${pointsPossible}`;
+    const correctness = document.createElement('select');
+    correctness.id = correctnessId;
+    correctness.name = `correct_${qId}`;
+    correctness.className = 'question-correct';
+    correctness.required = true;
+    const correctnessLabel = document.createElement('label');
+    correctnessLabel.htmlFor = correctnessId;
+    correctnessLabel.textContent = `Result for ${qId}`;
+    correctnessLabel.className = 'visually-hidden';
+    for (const [value, label] of [['', 'Choose result'], ['true', 'Correct'], ['false', 'Incorrect']]) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      option.selected = String(existing.correct) === value;
+      correctness.appendChild(option);
+    }
+    correctness.addEventListener('change', () => {
+      updateAnswerRequirements();
+      if (correctness.value === 'true') {
+        pointsInput.value = String(pointsPossible);
+      } else if (correctness.value === 'false' && Number(pointsInput.value) === Number(pointsPossible)) {
+        pointsInput.value = '0';
+      }
+      pointsInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const commentLabel = document.createElement('label');
+    commentLabel.htmlFor = commentId;
+    commentLabel.textContent = `Comment for ${qId}`;
+    commentLabel.className = 'visually-hidden';
+    const commentInput = document.createElement('input');
+    commentInput.id = commentId;
+    commentInput.name = `comment_${qId}`;
+    commentInput.type = 'text';
+    commentInput.value = existing.comment || '';
+    commentInput.placeholder = 'Comment';
+    commentInput.className = 'question-comment';
+    const wrongAnswerLabel = document.createElement('label');
+    wrongAnswerLabel.htmlFor = wrongAnswerId;
+    wrongAnswerLabel.textContent = `Student answer for ${qId}`;
+    wrongAnswerLabel.className = 'visually-hidden';
+    const wrongAnswerInput = document.createElement('input');
+    wrongAnswerInput.id = wrongAnswerId;
+    wrongAnswerInput.name = `wrong_${qId}`;
+    wrongAnswerInput.type = 'text';
+    wrongAnswerInput.placeholder = 'Student answer';
+    wrongAnswerInput.className = 'question-answer';
+    wrongAnswerInput.value = existing.wrongAnswer || '';
+    const correctAnswerLabel = document.createElement('label');
+    correctAnswerLabel.htmlFor = correctAnswerId;
+    correctAnswerLabel.textContent = `Correct answer for ${qId}`;
+    correctAnswerLabel.className = 'visually-hidden';
+    const correctAnswerInput = document.createElement('input');
+    correctAnswerInput.id = correctAnswerId;
+    correctAnswerInput.name = `key_${qId}`;
+    correctAnswerInput.type = 'text';
+    correctAnswerInput.placeholder = 'Correct answer';
+    correctAnswerInput.className = 'question-answer';
+    correctAnswerInput.value = existing.correctAnswer || '';
+    const updateAnswerRequirements = () => {
+      const isIncorrect = correctness.value === 'false';
+      wrongAnswerInput.required = isIncorrect;
+      correctAnswerInput.required = isIncorrect;
+    };
+    updateAnswerRequirements();
+    bubbleSelect.addEventListener('change', () => {
+      if (bubbleSelect.value === '__unreviewed__') return;
+      const proposal = createProposal({
+        assignment: currentAssignment,
+        mediaRecord: currentMedia,
+        studentBubbles: { [qId]: bubbleSelect.value },
+      });
+      const question = proposal.perQuestion[qId];
+      correctness.value = String(question.correct);
+      pointsInput.value = String(question.points);
+      wrongAnswerInput.value = bubbleSelect.value === ''
+        ? 'No answer'
+        : bubbleSelect.value === 'multiple'
+          ? 'Multiple bubbles marked'
+          : bubbleSelect.value;
+      correctAnswerInput.value = question.keyBubble;
+      updateAnswerRequirements();
+      detectionBadge.textContent = 'Teacher selected';
+      detectionBadge.className = 'bubble-detection-badge teacher-selected';
+      pointsInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    row.append(questionLabel, pointsInput, possibleText, correctnessLabel, correctness,
+      bubbleLabel, bubbleSelect, keyBubbleText, detectionBadge,
+      commentLabel, commentInput, wrongAnswerLabel, wrongAnswerInput, correctAnswerLabel, correctAnswerInput);
 
     questionBreakdown.appendChild(row);
   });
@@ -84,16 +213,53 @@ function updateScoreDisplay() {
   let pointsEarned = 0;
 
   const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
+  if (currentAssignment.answerKeyType === 'bubble-sheet') {
+    const unreadQuestion = ids.find((qId) => formData.get(`studentBubble_${qId}`) === '__unreviewed__');
+    if (unreadQuestion) {
+      confirmedScoreInput.value = '';
+      reviewScoreDisplay.textContent = `Read student bubble for ${unreadQuestion}`;
+      reviewPercent.textContent = '—';
+      reviewLetter.textContent = '—';
+      reviewPassed.textContent = '—';
+      renderIncorrectNotes(ids, formData);
+      return;
+    }
+  }
+  let invalidQuestion = '';
   ids.forEach((qId) => {
-    const points = Number(formData.get(`points_${qId}`)) || 0;
-    const correct = formData.get(`correct_${qId}`) === 'true';
-    if (correct) pointsEarned += points;
+    const rawPoints = formData.get(`points_${qId}`);
+    const points = rawPoints === '' ? 0 : Number(rawPoints);
+    const maxPoints = Number(currentAssignment.pointsPerQuestion[qId]) || 0;
+    if (!Number.isFinite(points) || points < 0 || points > maxPoints) {
+      invalidQuestion = qId;
+      return;
+    }
+    pointsEarned += points;
   });
 
-  const graded = gradeFromRaw(pointsEarned, pointsPossible || 1);
+  if (invalidQuestion) {
+    confirmedScoreInput.value = '';
+    reviewScoreDisplay.textContent = 'Check question points';
+    reviewPercent.textContent = '—';
+    reviewLetter.textContent = '—';
+    reviewPassed.textContent = '—';
+    showMessage(`Enter a value from 0 to ${currentAssignment.pointsPerQuestion[invalidQuestion]} for ${invalidQuestion}.`, 'error');
+    return;
+  }
+
   confirmedScoreInput.value = pointsEarned;
 
   reviewScoreDisplay.textContent = `${pointsEarned} / ${pointsPossible}`;
+  if (pointsEarned > pointsPossible) {
+    reviewPercent.textContent = '—';
+    reviewLetter.textContent = '—';
+    reviewPassed.textContent = '—';
+    reviewLetter.style.color = '';
+    showMessage(`Question points total ${pointsEarned}, above the assignment total ${pointsPossible}. Adjust the breakdown.`, 'error');
+    renderIncorrectNotes(ids, formData);
+    return;
+  }
+  const graded = gradeFromRaw(pointsEarned, pointsPossible || 1);
   reviewPercent.textContent = graded.percent;
   reviewLetter.textContent = graded.letter;
   reviewPassed.textContent = graded.passed ? 'Yes' : 'No';
@@ -111,21 +277,33 @@ function updateScoreDisplay() {
 function renderIncorrectNotes(questionIds, formData) {
   incorrectNotesEl.innerHTML = '';
   let hasIncorrect = false;
+  let hasUnreviewed = false;
 
   questionIds.forEach((qId) => {
-    const correct = formData.get(`correct_${qId}`) === 'true';
+    const result = formData.get(`correct_${qId}`);
+    const correct = result === 'true';
     const comment = formData.get(`comment_${qId}`) || '';
-    if (!correct) {
+    if (result === '') {
+      hasUnreviewed = true;
+    } else if (!correct) {
       hasIncorrect = true;
       const p = document.createElement('p');
       p.style.fontSize = '0.9rem';
       p.style.margin = '0.25rem 0';
-      p.innerHTML = `<strong>${qId}:</strong> Incorrect — ${comment || 'No comment'}`;
+      const question = document.createElement('strong');
+      question.textContent = `${qId}: `;
+      const answerDetails = `Student: ${formData.get(`wrong_${qId}`) || 'not entered'}; ` +
+        `key: ${formData.get(`key_${qId}`) || 'not entered'}; ${comment || 'No comment'}`;
+      p.append(question, document.createTextNode(`Incorrect — ${answerDetails}`));
       incorrectNotesEl.appendChild(p);
     }
   });
 
-  if (!hasIncorrect) {
+  if (hasUnreviewed) {
+    const note = document.createElement('p');
+    note.textContent = 'Choose Correct or Incorrect for every question after reviewing the work.';
+    incorrectNotesEl.appendChild(note);
+  } else if (!hasIncorrect) {
     incorrectNotesEl.innerHTML = '<p style="color:#2e7d32;">No incorrect answers — perfect score!</p>';
   }
 }
@@ -144,12 +322,62 @@ async function load() {
   }
 
   // Find assignment in drafts
-  const drafts = getDrafts();
-  currentAssignment = drafts.find((d) => d.id === assignmentId && d.type === 'assignment');
-  currentMedia = getMediaRecord(mediaId);
+  try {
+    const drafts = getDrafts();
+    currentAssignment = drafts.find((d) => d.id === assignmentId && d.type === 'assignment');
+    currentMedia = getMediaRecord(mediaId);
+  } catch (err) {
+    showMessage(`Saved grading data is unavailable: ${err.message}`, 'error');
+    loading.style.display = 'none';
+    return;
+  }
 
   if (!currentAssignment) {
     showMessage('Assignment not found.', 'error');
+    loading.style.display = 'none';
+    return;
+  }
+  if (!currentMedia || currentMedia.assignmentId !== currentAssignment.id) {
+    showMessage('Captured student work was not found for this assignment.', 'error');
+    loading.style.display = 'none';
+    return;
+  }
+
+  let workBlob;
+  try {
+    workBlob = await getLocalBlob('media', currentMedia.id);
+    if (!workBlob) throw new Error('The saved photo or video is missing. Capture the work again.');
+    const mediaUrl = URL.createObjectURL(workBlob);
+    const workElement = document.createElement(currentMedia.type === 'video' ? 'video' : 'img');
+    workElement.src = mediaUrl;
+    if (currentMedia.type === 'video') workElement.controls = true;
+    else workElement.alt = `Captured work for ${currentMedia.studentName}`;
+    workPreview.appendChild(workElement);
+    if (String(currentAssignment.answerKeyText || '').trim()) {
+      const keyText = document.createElement('pre');
+      keyText.className = 'answer-key-text';
+      keyText.textContent = currentAssignment.answerKeyText;
+      answerKeyPreview.appendChild(keyText);
+    } else {
+      const keyBlob = await getLocalBlob('answer-key', currentAssignment.id);
+      if (!keyBlob) throw new Error('The saved answer key is missing. Recreate the assignment with its key attached.');
+      const keyUrl = URL.createObjectURL(keyBlob);
+      if (keyBlob.type.startsWith('image/')) {
+        const keyImage = document.createElement('img');
+        keyImage.src = keyUrl;
+        keyImage.alt = 'Assignment answer key';
+        answerKeyPreview.appendChild(keyImage);
+      } else if (keyBlob.type === 'application/pdf') {
+        const keyDocument = document.createElement('iframe');
+        keyDocument.src = keyUrl;
+        keyDocument.title = 'Assignment answer key PDF';
+        answerKeyPreview.appendChild(keyDocument);
+      } else {
+        throw new Error('This answer-key file type cannot be previewed here.');
+      }
+    }
+  } catch (err) {
+    showMessage(`Could not load the work or answer key: ${err.message}`, 'error');
     loading.style.display = 'none';
     return;
   }
@@ -163,6 +391,9 @@ async function load() {
   reviewSubject.textContent = currentAssignment.subject;
   reviewGradeLevel.textContent = currentAssignment.gradeLevel;
   reviewDate.textContent = new Date().toLocaleDateString();
+  if (currentAssignment.answerKeyType === 'bubble-sheet') {
+    gradingModeNotice.textContent = 'Skorz reads the printed response sheet locally. Review every detected mark below; uncertain marks need your selection. Blank or multiple marks count as incorrect.';
+  }
 
   // Hidden total points
   const totalInput = document.createElement('input');
@@ -171,14 +402,46 @@ async function load() {
   totalInput.value = currentAssignment.totalPointsPossible;
   form.insertBefore(totalInput, form.firstChild);
 
-  // Set confirmed score input default
-  confirmedScoreInput.value = currentAssignment.totalPointsPossible;
+  // Score is derived from the question-level points below.
+  confirmedScoreInput.value = '0';
 
   // Render breakdown
   renderBreakdown(currentAssignment.pointsPerQuestion);
 
-  // Initial score update
+  // Initial score update; OMR runs locally for Skorz's printed sheet only.
   updateScoreDisplay();
+
+  if (currentAssignment.answerKeyType === 'bubble-sheet') {
+    try {
+      const questionIds = Object.keys(currentAssignment.pointsPerQuestion || {});
+      const readings = await readBubbleSheetImage(workBlob, questionIds);
+      const uncertain = [];
+      questionIds.forEach((qId, index) => {
+        const reading = readings[qId];
+        const bubbleSelect = questionBreakdown.querySelector(`[name="studentBubble_${CSS.escape(qId)}"]`);
+        const badge = document.getElementById(`bubble-detection-${index + 1}`);
+        if (reading.status === 'uncertain') {
+          uncertain.push(qId);
+          badge.textContent = 'Needs teacher check';
+          badge.classList.add('needs-review');
+          return;
+        }
+        bubbleSelect.value = reading.bubble;
+        bubbleSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        badge.textContent = reading.status === 'marked'
+          ? `Detected ${reading.bubble} · ${Math.round(reading.confidence * 100)}% confidence`
+          : reading.status === 'multiple'
+            ? 'Multiple bubbles detected'
+            : 'No bubble detected';
+        badge.classList.add(reading.status === 'marked' || reading.status === 'blank' ? 'detected' : 'needs-review');
+      });
+      if (uncertain.length) {
+        showMessage(`Check these uncertain readings: ${uncertain.join(', ')}.`, 'error');
+      }
+    } catch (err) {
+      showMessage(`Could not read the printed Skorz sheet automatically. Enter the bubbles manually: ${err.message}`, 'info');
+    }
+  }
 
   // Recompute on input change
   form.addEventListener('input', updateScoreDisplay);
@@ -206,23 +469,55 @@ form.addEventListener('submit', async (event) => {
   const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
   ids.forEach((qId) => {
     const pointsPossibleQ = currentAssignment.pointsPerQuestion[qId] || 0;
-    const points = Number(formData.get(`points_${qId}`)) || 0;
-    const correct = formData.get(`correct_${qId}`) === 'true';
+    const rawPoints = formData.get(`points_${qId}`);
+    const points = rawPoints === '' ? 0 : Number(rawPoints);
+    const correctnessValue = formData.get(`correct_${qId}`);
+    const correct = correctnessValue === 'true';
+    const studentBubble = formData.get(`studentBubble_${qId}`) || '';
     const comment = formData.get(`comment_${qId}`) || '';
+    const wrongAnswer = formData.get(`wrong_${qId}`) || '';
+    const correctAnswer = formData.get(`key_${qId}`) || '';
 
-    if (correct) pointsEarned += points;
+    if (correctnessValue !== 'true' && correctnessValue !== 'false') {
+      showMessage(`Choose Correct or Incorrect for ${qId} before confirming.`, 'error');
+      questionBreakdown.querySelector(`[name="correct_${CSS.escape(qId)}"]`)?.focus();
+      return;
+    }
+    if (currentAssignment.answerKeyType === 'bubble-sheet' && studentBubble === '__unreviewed__') {
+      showMessage(`Read the student bubble for ${qId} before confirming.`, 'error');
+      questionBreakdown.querySelector(`[name="studentBubble_${CSS.escape(qId)}"]`)?.focus();
+      return;
+    }
 
-    perQuestion[qId] = { correct, points, comment };
+    if (!Number.isFinite(points) || points < 0 || points > pointsPossibleQ) {
+      showMessage(`Enter points from 0 to ${pointsPossibleQ} for ${qId}.`, 'error');
+      questionBreakdown.querySelector(`[name="points_${CSS.escape(qId)}"]`)?.focus();
+      return;
+    }
+
+    pointsEarned += points;
+
+    perQuestion[qId] = {
+      correct, points, comment, wrongAnswer, correctAnswer,
+      studentBubble,
+      keyBubble: currentAssignment.answerKeyBubbles?.[qId] || '',
+    };
 
     if (!correct) {
       incorrectNotes.push({
         question: qId,
-        wrongAnswer: 'see image',
-        correctAnswer: 'see key',
+        wrongAnswer,
+        correctAnswer,
         comment: comment || 'Incorrect',
       });
     }
   });
+
+  if (Object.keys(perQuestion).length !== ids.length) return;
+  if (pointsEarned > pointsPossible) {
+    showMessage(`Question points add up to ${pointsEarned}, above the assignment total of ${pointsPossible}. Adjust the breakdown before confirming.`, 'error');
+    return;
+  }
 
   const graded = gradeFromRaw(pointsEarned, pointsPossible);
 
@@ -252,7 +547,12 @@ form.addEventListener('submit', async (event) => {
     exportedToSms: false,
   };
 
-  saveDraft(confirmedResult);
+  let draftSaveError = null;
+  try {
+    saveDraft(confirmedResult);
+  } catch (err) {
+    draftSaveError = err;
+  }
 
   // If running in Electron (desktop), save .xlsx + .txt to local Documents folder
   if (window.skorzApi) {
@@ -262,9 +562,10 @@ form.addEventListener('submit', async (event) => {
         assignment: currentAssignment,
       });
       showMessage(
-        `Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). ` +
-        `Files saved to Documents/Skorz/exports.`,
-        'success'
+        draftSaveError
+          ? `Files saved, but the result was not added to local drafts: ${draftSaveError.message}`
+          : `Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). Files saved to Documents/Skorz/exports.`,
+        draftSaveError ? 'error' : 'success'
       );
       console.log('Skorz desktop files saved:', saved);
     } catch (err) {
@@ -272,7 +573,10 @@ form.addEventListener('submit', async (event) => {
       console.error('Skorz desktop save error:', err);
     }
   } else {
-    showMessage(`Grade confirmed for ${confirmedResult.studentName}: ${pointsEarned}/${pointsPossible} (${graded.letter}). Files ready for export.`, 'success');
+    showMessage(draftSaveError
+      ? `The result was not saved to local drafts: ${draftSaveError.message}`
+      : 'The grade is saved on this device. Launch the Skorz desktop app to create the .xlsx and .txt files.',
+    draftSaveError ? 'error' : 'info');
   }
 
   // Store the confirmed result id for the export page

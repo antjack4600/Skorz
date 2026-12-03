@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skorz — Print Response Sheet</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scantron-sheet.css">
+</head>
+<body class="scantron-print-body">
+  <main>
+    <div class="print-controls">
+      <p id="sheetMessage" role="status" aria-live="polite">Preparing response sheet…</p>
+      <button id="printSheet" type="button" hidden>Print response sheet</button>
+    </div>
+    <section id="responseSheet" class="response-sheet" aria-label="Skorz student response sheet"></section>
+  </main>
+  <script type="module" src="scantron-sheet.js"></script>
+</body>
+</html>

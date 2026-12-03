@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="460" viewBox="0 0 1400 460" role="img" aria-labelledby="title desc">
+  <title id="title">Skorz — scan and grade logo</title>
+  <desc id="desc">A distinctive purple scan-frame emblem containing a folded assignment sheet, a green grading check, and a subtle S-shaped scan path, paired with the Skorz wordmark.</desc>
+
+  <defs>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B51BE8"/>
+      <stop offset="1" stop-color="#7100B9"/>
+    </linearGradient>
+    <linearGradient id="violetLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E7B5FA"/>
+      <stop offset="1" stop-color="#C77AEF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem: intentionally asymmetric scan frame -->
+  <rect x="54" y="54" width="350" height="350" rx="82" fill="url(#violet)"/>
+
+  <!-- Four scan brackets, with varied lengths for a more ownable silhouette -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 164 V132 Q112 111 134 111 H166"/>
+    <path d="M286 111 H322 Q345 111 345 134 V165"/>
+    <path d="M112 284 V326 Q112 347 134 347 H166"/>
+    <path d="M286 347 H322 Q345 347 345 324 V286"/>
+  </g>
+
+  <!-- Subtle S-shaped scan sweep behind the paper -->
+  <path d="M133 231 C164 188 207 175 252 187 C293 198 309 226 286 251 C270 268 247 275 222 279"
+        fill="none" stroke="url(#violetLight)" stroke-width="13" stroke-linecap="round" opacity=".95"/>
+
+  <!-- Assignment page with a distinctive folded corner -->
+  <path d="M157 139 Q157 128 170 128 H263 L306 171 V293 Q306 307 292 307 H171 Q157 307 157 293 Z"
+        fill="#FFFFFF"/>
+  <path d="M263 128 V159 Q263 171 275 171 H306" fill="#E9DDF1"/>
+  <path d="M263 128 L306 171 H276 Q263 171 263 158 Z" fill="#D9C9E5"/>
+
+  <!-- Short answer lines -->
+  <g fill="none" stroke="#C8C3D0" stroke-width="12" stroke-linecap="round">
+    <path d="M184 187 H250"/>
+    <path d="M184 218 H239"/>
+    <path d="M184 249 H220"/>
+  </g>
+
+  <!-- Oversized grading tick, intentionally crossing the page edge -->
+  <path d="M222 267 L247 291 L302 226"
+        fill="none" stroke="#18C96B" stroke-width="21"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Small scan glint -->
+  <path d="M333 194 L342 181 M342 194 L333 181" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+
+  <!-- Wordmark -->
+  <text x="475" y="286"
+        fill="#FFFFFF"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="190"
+        font-weight="800"
+        letter-spacing="-9">Skorz</text>
+
+  <!-- Small brand descriptor -->
+  <text x="488" y="342"
+        fill="rgba(255,255,255,0.78)"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="25"
+        font-weight="600"
+        letter-spacing="5">SCAN. GRADE. DONE.</text>
+</svg>

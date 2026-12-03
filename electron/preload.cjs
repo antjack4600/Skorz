@@ -1,31 +1,17 @@
 /**
  * Skorz — Electron preload script
  *
- * Runs in an isolated context between the renderer and the main process.
- * Exposes only safe APIs to the renderer via contextBridge. The renderer
- * cannot access Node or Electron directly.
+ * Exposes only the confirmed-grade file writer to the isolated renderer.
+ * Keep this CommonJS because Electron loads .cjs preload files as CommonJS.
  */
 
-import { contextBridge, ipcRenderer } from 'electron';
+const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('skorzApi', {
   /**
-   * Save a file to the local exports folder.
-   * @param {Object} params
-   * @param {string} params.fileName
-   * @param {string} params.contentBase64
-   * @param {string} params.mimeType
+   * Write the confirmed grade spreadsheet and incorrect-answers report.
+   * @param {{ result: object, assignment: object }} params
+   * @returns {Promise<{ok: boolean, xlsxPath: string, txtPath: string}>}
    */
-  saveFile: (params) => ipcRenderer.invoke('skorz:save-file', params),
-
-  /**
-   * List previously saved export files.
-   */
-  listExports: () => ipcRenderer.invoke('skorz:list-exports'),
-
-  /**
-   * Open a file in the default system application.
-   * @param {string} filePath
-   */
-  openFile: (filePath) => ipcRenderer.invoke('skorz:open-file', filePath),
+  saveGradeFiles: (params) => ipcRenderer.invoke('skorz:save-grade-files', params),
 });

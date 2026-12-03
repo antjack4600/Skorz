@@ -28,18 +28,17 @@ import { gradeFromRaw } from './grading.mjs';
 export function createProposal({
   assignment,
   mediaRecord,
-  rawPointsEarned,
+  rawPointsEarned = 0,
   studentBubbles = {},
   aiComments = {},
 }) {
   const { totalPointsPossible, pointsPerQuestion, answerKeyType, answerKeyBubbles } = assignment;
 
-  const graded = gradeFromRaw(rawPointsEarned, totalPointsPossible);
-
   const perQuestion = {};
   const incorrectNotes = [];
 
   const questionIds = Object.keys(pointsPerQuestion);
+  let bubblePointsEarned = 0;
 
   // Distribute earned points across questions for non-bubble-sheet keys.
   // For bubble-sheet, points come from bubble matching.
@@ -56,6 +55,7 @@ export function createProposal({
     if (answerKeyType === 'bubble-sheet') {
       correct = studentBubble !== '' && studentBubble === keyBubble;
       pointsEarned = correct ? pointsPossible : 0;
+      bubblePointsEarned += pointsEarned;
     } else {
       // Non-bubble-sheet: award points up to remaining budget.
       // AI comments mark specific questions as incorrect.
@@ -88,13 +88,16 @@ export function createProposal({
     }
   }
 
+  const scoreForGrade = answerKeyType === 'bubble-sheet' ? bubblePointsEarned : rawPointsEarned;
+  const graded = gradeFromRaw(scoreForGrade, totalPointsPossible);
+
   return {
     id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
     assignmentId: assignment.id,
     studentName: mediaRecord.studentName,
     dateGraded: new Date().toISOString(),
     totalPointsPossible,
-    pointsEarned: rawPointsEarned,
+    pointsEarned: scoreForGrade,
     percent: graded.percent,
     letter: graded.letter,
     passed: graded.passed,
