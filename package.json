@@ -2,7 +2,7 @@
   "name": "skorz",
   "version": "0.1.0",
   "private": true,
-  "description": "Skorz — automated grading system for teachers",
+  "description": "Skorz \u2014 automated grading system for teachers",
   "type": "module",
   "main": "electron/main.mjs",
   "scripts": {
@@ -29,14 +29,17 @@
       "electron/**",
       "web/**",
       "src/**",
-      "package.json"
+      "package.json",
+      "assets/**"
     ],
     "linux": {
       "target": [
         "AppImage"
       ],
       "category": "Education",
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.png",
+      "desktopName": "skorz",
+      "syncDesktopName": true
     },
     "win": {
       "target": [
