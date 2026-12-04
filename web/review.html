@@ -1,4 +1,14 @@
 <!DOCTYPE html>
+<!--
+  Skorz — Review & Confirm Grade page.
+
+  Role in the Slice 1 bubble-sheet flow (2026-12-04): after capture, the OMR
+  reader (scantron-reader.mjs) prefills this form; nothing is scored until the
+  teacher confirms here. The confirm gate lives in review.js — questions read
+  as '__unreviewed__' must be set to a real bubble first. Confirmed grades are
+  written by electron/main.mjs (xlsx + txt) or handed to PASMS's grading
+  authority in a later slice.
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8">

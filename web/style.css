@@ -402,6 +402,10 @@ button:disabled {
 .review-question-row .question-correct { width: 130px; }
 .review-question-row .question-comment { flex: 1 1 160px; }
 .review-question-row .question-answer { flex: 1 1 140px; min-width: 120px; }
+/* Bubble-sheet OMR review controls (Slice 1): the teacher's bubble picker,
+   the read-only key, and the per-question detection badge. The badge colours
+   encode trust: green = confident read, amber = needs review, blue = teacher
+   overrode the machine read. */
 .review-question-row .student-bubble-select { width: 150px; min-height: 44px; }
 .review-question-row .key-bubble-value { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
 .bubble-detection-badge { flex: 1 1 100%; color: var(--muted); font-size: 0.85rem; padding: 0.2rem 0; }

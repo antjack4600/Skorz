@@ -436,6 +436,12 @@ async function load() {
   updateScoreDisplay();
 
   if (currentAssignment.answerKeyType === 'bubble-sheet') {
+    // Local OMR pass (Slice 1): read the printed sheet, then PREFILL the
+    // review form — never auto-confirm. Every reading goes through
+    // mapScantronReadingToQuestion(), which is the safety gate: an
+    // 'uncertain' read becomes '__unreviewed__' with needsReview=true, so the
+    // teacher must pick a bubble before the confirm button unlocks. Confident
+    // reads still land in editable inputs, so the teacher can override them.
     try {
       const questionIds = Object.keys(currentAssignment.pointsPerQuestion || {});
       const readings = await readBubbleSheetMedia(workBlob, questionIds);
