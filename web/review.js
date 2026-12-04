@@ -11,7 +11,8 @@ import { getMediaRecord } from '../src/media-store.mjs';
 import { gradeFromRaw } from '../src/grading.mjs';
 import { getLocalBlob } from '../src/blob-store.mjs';
 import { createProposal } from '../src/proposal.mjs';
-import { readBubbleSheetImage } from './scantron-reader.mjs';
+import { readBubbleSheetMedia } from './scantron-reader.mjs';
+import { mapScantronReadingToQuestion } from '../src/scantron-review.mjs';
 
 const form = document.getElementById('reviewForm');
 const loading = document.getElementById('loading');
@@ -21,6 +22,7 @@ const incorrectNotesEl = document.getElementById('incorrectNotes');
 const workPreview = document.getElementById('workPreview');
 const answerKeyPreview = document.getElementById('answerKeyPreview');
 const gradingModeNotice = document.getElementById('gradingModeNotice');
+const needsReviewSummary = document.getElementById('needsReviewSummary');
 
 const reviewStudentName = document.getElementById('reviewStudentName');
 const reviewAssignmentName = document.getElementById('reviewAssignmentName');
@@ -205,9 +207,31 @@ function renderBreakdown(pointsPerQuestion, existingPerQuestion = {}) {
 }
 
 /**
+ * Update the needs-review summary for bubble-sheet grading.
+ */
+function updateNeedsReviewSummary() {
+  if (!needsReviewSummary || !currentAssignment || currentAssignment.answerKeyType !== 'bubble-sheet') return;
+  const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
+  const unread = ids.filter((qId) => {
+    const sel = questionBreakdown.querySelector(`[name="studentBubble_${CSS.escape(qId)}"]`);
+    return sel && sel.value === '__unreviewed__';
+  });
+  if (unread.length === 0) {
+    needsReviewSummary.hidden = true;
+    needsReviewSummary.textContent = '';
+    needsReviewSummary.className = 'notice';
+    return;
+  }
+  needsReviewSummary.hidden = false;
+  needsReviewSummary.className = 'notice needs-review-notice';
+  needsReviewSummary.textContent = `Needs review: ${unread.length} question${unread.length === 1 ? '' : 's'} (${unread.join(', ')}). Select the detected bubble before confirming.`;
+}
+
+/**
  * Recompute score display from current inputs.
  */
 function updateScoreDisplay() {
+  updateNeedsReviewSummary();
   const pointsPossible = Number(document.getElementById('totalPointsHidden').value) || 0;
   const formData = new FormData(form);
   let pointsEarned = 0;
@@ -414,30 +438,45 @@ async function load() {
   if (currentAssignment.answerKeyType === 'bubble-sheet') {
     try {
       const questionIds = Object.keys(currentAssignment.pointsPerQuestion || {});
-      const readings = await readBubbleSheetImage(workBlob, questionIds);
-      const uncertain = [];
+      const readings = await readBubbleSheetMedia(workBlob, questionIds);
+      const needsReview = [];
       questionIds.forEach((qId, index) => {
         const reading = readings[qId];
+        const mapped = mapScantronReadingToQuestion(reading, currentAssignment.answerKeyBubbles[qId], currentAssignment.pointsPerQuestion[qId] || 0);
         const bubbleSelect = questionBreakdown.querySelector(`[name="studentBubble_${CSS.escape(qId)}"]`);
         const badge = document.getElementById(`bubble-detection-${index + 1}`);
-        if (reading.status === 'uncertain') {
-          uncertain.push(qId);
+        const correctness = questionBreakdown.querySelector(`[name="correct_${CSS.escape(qId)}"]`);
+        const pointsInput = questionBreakdown.querySelector(`[name="points_${CSS.escape(qId)}"]`);
+        const commentInput = questionBreakdown.querySelector(`[name="comment_${CSS.escape(qId)}"]`);
+        const wrongAnswerInput = questionBreakdown.querySelector(`[name="wrong_${CSS.escape(qId)}"]`);
+        const correctAnswerInput = questionBreakdown.querySelector(`[name="key_${CSS.escape(qId)}"]`);
+
+        bubbleSelect.value = mapped.studentBubble;
+        correctness.value = String(mapped.correct);
+        pointsInput.value = String(mapped.points);
+        commentInput.value = mapped.comment || '';
+        wrongAnswerInput.value = mapped.studentBubble === '' ? 'No answer' : (mapped.studentBubble === 'multiple' ? 'Multiple bubbles marked' : mapped.studentBubble === '__unreviewed__' ? '' : mapped.studentBubble);
+        correctAnswerInput.value = mapped.keyBubble;
+        wrongAnswerInput.required = !mapped.correct;
+        correctAnswerInput.required = !mapped.correct;
+
+        if (mapped.needsReview) {
+          needsReview.push(qId);
           badge.textContent = 'Needs teacher check';
-          badge.classList.add('needs-review');
-          return;
+          badge.className = 'bubble-detection-badge needs-review';
+        } else {
+          badge.textContent = reading.status === 'marked'
+            ? `Detected ${reading.bubble} · ${Math.round((reading.confidence || 0) * 100)}% confidence`
+            : reading.status === 'multiple'
+              ? 'Multiple bubbles detected'
+              : 'No bubble detected';
+          badge.className = `bubble-detection-badge ${reading.status === 'marked' || reading.status === 'blank' ? 'detected' : 'needs-review'}`;
         }
-        bubbleSelect.value = reading.bubble;
-        bubbleSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        badge.textContent = reading.status === 'marked'
-          ? `Detected ${reading.bubble} · ${Math.round(reading.confidence * 100)}% confidence`
-          : reading.status === 'multiple'
-            ? 'Multiple bubbles detected'
-            : 'No bubble detected';
-        badge.classList.add(reading.status === 'marked' || reading.status === 'blank' ? 'detected' : 'needs-review');
       });
-      if (uncertain.length) {
-        showMessage(`Check these uncertain readings: ${uncertain.join(', ')}.`, 'error');
+      if (needsReview.length) {
+        showMessage(`Needs review: ${needsReview.join(', ')}. Select the correct bubble before confirming.`, 'error');
       }
+      updateScoreDisplay();
     } catch (err) {
       showMessage(`Could not read the printed Skorz sheet automatically. Enter the bubbles manually: ${err.message}`, 'info');
     }
