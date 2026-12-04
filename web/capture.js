@@ -64,8 +64,8 @@ function syncScantronMode() {
   const selectedOption = assignmentSelect.selectedOptions[0];
   const isBubbleSheet = selectedOption?.dataset.answerKeyType === 'bubble-sheet';
   printScantronSheet.hidden = !isBubbleSheet;
-  recordVideoBtn.hidden = isBubbleSheet;
-  mediaFile.accept = isBubbleSheet ? 'image/*' : 'image/*,video/*';
+  recordVideoBtn.hidden = false;
+  mediaFile.accept = 'image/*,video/*';
   if (isBubbleSheet) {
     printScantronSheet.href = `scantron-sheet.html?assignmentId=${encodeURIComponent(assignmentSelect.value)}`;
   }
@@ -75,8 +75,8 @@ function syncScantronMode() {
   const showGuidance = isBubbleSheet || scantronMode.checked;
   scantronHint.style.display = showGuidance ? 'block' : 'none';
   scantronHint.textContent = isBubbleSheet
-    ? 'Print the Skorz response sheet, fill one bubble per question, then photograph the full page flat and well lit with all four corner squares visible. Review detected answers before confirming.'
-    : 'Photograph a flat, well-lit bubble sheet so the filled choices are easy to read.';
+    ? 'Photograph or record a short steady video of the full printed Skorz sheet. Fill one bubble per question and keep all four corner squares visible. Review detected answers before confirming.'
+    : 'Photograph or record a flat, well-lit bubble sheet so the filled choices are easy to read.';
 }
 
 assignmentSelect.addEventListener('change', syncScantronMode);
@@ -194,10 +194,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   const isBubbleSheet = assignmentSelect.selectedOptions[0]?.dataset.answerKeyType === 'bubble-sheet';
-  if (isBubbleSheet && !selectedFile.type.startsWith('image/')) {
-    showMessage('Bubble-sheet grading needs a photo of the printed Skorz sheet.', 'error');
-    return;
-  }
+  // Bubble-sheet video is supported; review extracts a readable frame for OMR.
 
   const type = selectedFile.type.startsWith('video/') ? 'video' : 'photo';
   let record;
