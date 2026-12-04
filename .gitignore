@@ -5,3 +5,4 @@ session-artifacts/
 *.odt
 exports/
 release/
+.superpowers/
