@@ -79,6 +79,7 @@ Optional export to email/SMS is **stubbed** (no cloud creds configured yet; file
 - Extract answers from photo/video for math worksheets/final answers.
 - Use AI vision/OCR pipeline (cloud API likely needed) with confidence scores and teacher correction.
 - Must keep known-answer-before-scan rule.
+- **Slice 2 implementation started (2026-12-05)**: pure helpers `src/ai-vision.mjs` (`buildMathVisionPrompt`, `parseVisionResponse`) + IPC `skorz:aiGrade` + preload/renderer wiring landed (`b1734cc`); tests `ai-vision` + full suite **47/47 passing**; `npm run dist` OK. AI proposal → teacher review/confirm → `gradeFromRaw` final authority; no writes before confirm. Provider/credential decision + cloud call still pending (key outside repo, chmod 600).
 
 ### Slice 3 — Partial credit / harder classes
 - Partial credit for math/physics/harder classes.
