@@ -94,6 +94,7 @@ Optional export to email/SMS is **stubbed** (no cloud creds configured yet; file
 
 ### Slice 5 — No-known-answer math exception
 - Allow grading without known answers only for some math (physics/calculus/some chemistry etc.), with strong review/guardrails.
+- **Slice 5 implementation landed (2026-12-05)**: pure helpers `src/open-math.mjs` (`isOpenMathAssignment`, `buildOpenMathPrompt`, `parseOpenMathResponse`, `parseQrPayload`, `resolveKnownAssignment`) + IPC `skorz:aiGradeOpenMath` + preload/renderer wiring landed (`f56c28b`, `166940f`, `20fe48a`); tests `open-math-qr` + full suite **62/62 passing**; `npm run dist` OK. Open-math AI proposal → teacher review/confirm → `gradeFromRaw` final authority; no writes before confirm. Owner decision: assignments from Pedalion come with preloaded info; QR codes carry worksheet context; teacher adds no info. Rubric authoring deferred.
 
 ### Slice 6 — PASMS integration (Approach A — ACTIVE, see section 2)
 - Port capture/OMR/review into PASMS as the "Scan" tab; grades via `sms:submitGrade`.
