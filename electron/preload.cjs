@@ -14,4 +14,11 @@ contextBridge.exposeInMainWorld('skorzApi', {
    * @returns {Promise<{ok: boolean, xlsxPath: string, txtPath: string}>}
    */
   saveGradeFiles: (params) => ipcRenderer.invoke('skorz:save-grade-files', params),
+
+  /**
+   * Run AI math final-answer vision grading proposal (Slice 2).
+   * @param {{ assignment: object, frame?: object, mediaRecord?: object }} params
+   * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
+   */
+  aiGrade: (params) => ipcRenderer.invoke('skorz:aiGrade', params),
 });

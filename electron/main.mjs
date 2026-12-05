@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { gradeFromRaw } from '../src/grading.mjs';
 import { writeGradeXlsx } from '../src/xlsx-writer.mjs';
 import { writeIncorrectAnswersTxt } from '../src/txt-writer.mjs';
+import { buildMathVisionPrompt, parseVisionResponse } from '../src/ai-vision.mjs';
+import { createProposal } from '../src/proposal.mjs';
 
 let mainWindow = null;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -118,4 +120,45 @@ ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) =
   writeFileSync(txtPath, txtContent);
 
   return { ok: true, xlsxPath, txtPath, grade };
+});
+
+/**
+ * IPC: Run math final-answer AI vision grading proposal for a captured work
+ * (Slice 2). Produces an AI proposal only — teacher must confirm before any
+ * file write (existing skorz:save-grade-files gate re-checks confirmation).
+ * AI/OMR output is proposal-only; gradeFromRaw stays the final authority.
+ */
+let mathVisionClient = null;
+async function callMathVision({ prompt }) {
+  // AI vision provider adapter (Slice 2): cloud call with key from secret store (chmod 600, outside repo).
+  // Not configured yet -> explicit error; provider/credential wiring is a later sub-task.
+  if (!mathVisionClient) throw new Error('AI vision provider not configured');
+  return mathVisionClient({ prompt });
+}
+
+ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord } = {}) => {
+  if (!assignment || !Number.isFinite(assignment.totalPointsPossible)) {
+    throw new Error('A valid assignment is required');
+  }
+  const prompt = buildMathVisionPrompt({ assignment, frameMeta: frame || {} });
+  const responseText = await callMathVision({ prompt });
+  const parsed = parseVisionResponse(responseText, {
+    pointsPerQuestion: assignment.pointsPerQuestion || {},
+    questionIds: Object.keys(assignment.pointsPerQuestion || {}),
+    totalPointsPossible: assignment.totalPointsPossible,
+  });
+  const aiComments = {};
+  const perQuestion = parsed.perQuestion || {};
+  for (const [qId, info] of Object.entries(perQuestion)) {
+    if (!info) continue;
+    if (info.needsReview) aiComments[qId] = `AI answer uncertain for ${qId}; teacher review required`;
+    else if (!info.pointsEarned) aiComments[qId] = `AI marked ${qId} incorrect`;
+  }
+  const proposal = createProposal({
+    assignment,
+    mediaRecord: mediaRecord || { studentName: 'Unknown' },
+    rawPointsEarned: parsed.rawPointsEarned,
+    aiComments,
+  });
+  return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });

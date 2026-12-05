@@ -23,6 +23,7 @@ const workPreview = document.getElementById('workPreview');
 const answerKeyPreview = document.getElementById('answerKeyPreview');
 const gradingModeNotice = document.getElementById('gradingModeNotice');
 const needsReviewSummary = document.getElementById('needsReviewSummary');
+const aiGradeBtn = document.getElementById('aiGradeBtn');
 
 const reviewStudentName = document.getElementById('reviewStudentName');
 const reviewAssignmentName = document.getElementById('reviewAssignmentName');
@@ -490,6 +491,49 @@ async function load() {
 
   // Recompute on input change
   form.addEventListener('input', updateScoreDisplay);
+}
+
+/**
+ * Run AI math final-answer grading proposal (Slice 2). AI result is proposal
+ * only; teacher confirms via existing flow before any file write.
+ */
+if (aiGradeBtn) {
+  aiGradeBtn.addEventListener('click', async () => {
+    if (currentAssignment.answerKeyType === 'bubble-sheet') {
+      showMessage('AI math grading is for text/final-answer assignments; bubble sheets use local OMR.', 'info');
+      return;
+    }
+    aiGradeBtn.disabled = true;
+    try {
+      const res = await window.skorzApi.aiGrade({
+        assignment: currentAssignment,
+        frame: { durationSeconds: 0, sampledTimes: [] },
+        mediaRecord: currentMedia,
+      });
+      const proposal = res.proposal;
+      const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
+      let totalEarned = 0;
+      ids.forEach((qId) => {
+        const info = proposal?.perQuestion?.[qId];
+        const pts = info?.points ?? 0;
+        const input = questionBreakdown.querySelector(`[name="points_${CSS.escape(qId)}"]`);
+        if (input) {
+          input.value = String(pts);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        totalEarned += pts;
+      });
+      if (res.needsReview) {
+        showMessage('AI answers had low confidence; teacher review required before confirming.', 'info');
+      } else {
+        showMessage('AI math grade proposed. Review the breakdown and confirm before files are written.', 'info');
+      }
+    } catch (err) {
+      showMessage(`AI grade failed: ${err.message}`, 'error');
+    } finally {
+      aiGradeBtn.disabled = false;
+    }
+  });
 }
 
 /**
