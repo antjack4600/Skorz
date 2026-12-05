@@ -85,6 +85,7 @@ Optional export to email/SMS is **stubbed** (no cloud creds configured yet; file
 - Partial credit for math/physics/harder classes.
 - Below grade 4: final answer only.
 - Define how teacher provides rubric/steps/acceptable equivalents/point splits.
+- **Slice 3 implementation started (2026-12-05)**: teacher-decides partial credit landed — AI flags incorrect; teacher grants partial points via `teacherPointsById` in proposal; below grade 4 final answer only; `gradeFromRaw` final authority; tests **53/53**, `npm run dist` OK (commits `3ac67fd`, `8977b27`).
 
 ### Slice 4 — English writing / non-math
 - Non-math subjects: final correct answers only (per current user direction).
