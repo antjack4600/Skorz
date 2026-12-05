@@ -505,11 +505,12 @@ if (aiGradeBtn) {
     }
     aiGradeBtn.disabled = true;
     try {
-      const res = await window.skorzApi.aiGrade({
-        assignment: currentAssignment,
-        frame: { durationSeconds: 0, sampledTimes: [] },
-        mediaRecord: currentMedia,
-      });
+      const mediaBlob = currentMedia ? await getLocalBlob('media', currentMedia.id) : null;
+      let image;
+      if (mediaBlob) {
+        image = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = () => reject(r.error); r.readAsDataURL(mediaBlob); });
+      }
+      const res = await window.skorzApi.aiGrade({ assignment: currentAssignment, frame: { durationSeconds: 0, sampledTimes: [] }, mediaRecord: currentMedia, image });
       const proposal = res.proposal;
       const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
       let totalEarned = 0;

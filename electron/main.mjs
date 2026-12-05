@@ -129,19 +129,40 @@ ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) =
  * AI/OMR output is proposal-only; gradeFromRaw stays the final authority.
  */
 let mathVisionClient = null;
-async function callMathVision({ prompt }) {
+
+async function callMathVision({ prompt, image } = {}) {
   // AI vision provider adapter (Slice 2): cloud call with key from secret store (chmod 600, outside repo).
-  // Not configured yet -> explicit error; provider/credential wiring is a later sub-task.
-  if (!mathVisionClient) throw new Error('AI vision provider not configured');
-  return mathVisionClient({ prompt });
+  // Secret file: /home/anthony/.config/opencode/skorz-vision.json -> { apiKey, baseUrl?, model? }
+  const fsMod = await import('node:fs');
+  let cfg = null;
+  try {
+    cfg = JSON.parse(fsMod.readFileSync('/home/anthony/.config/opencode/skorz-vision.json', 'utf8'));
+  } catch {
+    cfg = null;
+  }
+  if (!cfg || !cfg.apiKey) throw new Error('AI vision provider not configured');
+  const baseUrl = String(cfg.baseUrl || 'https://api.groq.com/openai/v1');
+  const model = String(cfg.model || 'llama-3.2-90b-vision');
+  const content = image
+    ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: image } }]
+    : [{ type: 'text', text: prompt }];
+  const res = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content }] }),
+  });
+  if (!res.ok) throw new Error(`AI vision provider failed: ${res.status}`);
+  const data = await res.json();
+  const text = data?.choices?.[0]?.message?.content;
+  return typeof text === 'string' ? text : JSON.stringify(data);
 }
 
-ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord } = {}) => {
+ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord, image } = {}) => {
   if (!assignment || !Number.isFinite(assignment.totalPointsPossible)) {
     throw new Error('A valid assignment is required');
   }
   const prompt = buildMathVisionPrompt({ assignment, frameMeta: frame || {} });
-  const responseText = await callMathVision({ prompt });
+  const responseText = await callMathVision({ prompt, image: typeof image === 'string' && image ? image : undefined });
   const parsed = parseVisionResponse(responseText, {
     pointsPerQuestion: assignment.pointsPerQuestion || {},
     questionIds: Object.keys(assignment.pointsPerQuestion || {}),
