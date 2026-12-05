@@ -12,6 +12,7 @@ import { gradeFromRaw } from '../src/grading.mjs';
 import { getLocalBlob } from '../src/blob-store.mjs';
 import { createProposal } from '../src/proposal.mjs';
 import { isKnownAssignment } from '../src/ai-writing.mjs';
+import { isOpenMathAssignment } from '../src/open-math.mjs';
 import { readBubbleSheetMedia } from './scantron-reader.mjs';
 import { mapScantronReadingToQuestion } from '../src/scantron-review.mjs';
 
@@ -26,6 +27,7 @@ const gradingModeNotice = document.getElementById('gradingModeNotice');
 const needsReviewSummary = document.getElementById('needsReviewSummary');
 const aiGradeBtn = document.getElementById('aiGradeBtn');
 const aiWritingGradeBtn = document.getElementById('aiWritingGradeBtn');
+const aiOpenMathGradeBtn = document.getElementById('aiOpenMathGradeBtn');
 
 const reviewStudentName = document.getElementById('reviewStudentName');
 const reviewAssignmentName = document.getElementById('reviewAssignmentName');
@@ -581,6 +583,45 @@ if (aiWritingGradeBtn) {
       showMessage(`AI writing grade failed: ${err.message}`, 'error');
     } finally {
       aiWritingGradeBtn.disabled = false;
+    }
+  });
+}
+
+/**
+ * Run AI open-math grading proposal (Slice 5). Open-math AI proposal only;
+ * teacher confirms via existing flow before any file write. Requires openMath assignment.
+ */
+if (aiOpenMathGradeBtn) {
+  aiOpenMathGradeBtn.addEventListener('click', async () => {
+    if (!isOpenMathAssignment(currentAssignment)) {
+      showMessage('AI open-math grading requires an openMath assignment (no known answer key).', 'error');
+      return;
+    }
+    aiOpenMathGradeBtn.disabled = true;
+    try {
+      const res = await window.skorzApi.aiGradeOpenMath({ assignment: currentAssignment, mediaRecord: currentMedia });
+      const proposal = res.proposal;
+      const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
+      let totalEarned = 0;
+      ids.forEach((qId) => {
+        const info = proposal?.perQuestion?.[qId];
+        const pts = info?.points ?? 0;
+        const input = questionBreakdown.querySelector(`[name="points_${CSS.escape(qId)}"]`);
+        if (input) {
+          input.value = String(pts);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        totalEarned += pts;
+      });
+      if (res.needsReview) {
+        showMessage('AI open-math answers had low confidence; teacher review required before confirming.', 'info');
+      } else {
+        showMessage('AI open-math grade proposed. Review the breakdown and confirm before files are written.', 'info');
+      }
+    } catch (err) {
+      showMessage(`AI open-math grade failed: ${err.message}`, 'error');
+    } finally {
+      aiOpenMathGradeBtn.disabled = false;
     }
   });
 }

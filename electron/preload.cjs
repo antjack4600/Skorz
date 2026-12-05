@@ -28,4 +28,11 @@ contextBridge.exposeInMainWorld('skorzApi', {
    * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
    */
   aiGradeWriting: (params) => ipcRenderer.invoke('skorz:aiGradeWriting', params),
+
+  /**
+   * Run AI open-math grading proposal for a no-known-answer math assignment (Slice 5).
+   * @param {{ assignment: object, mediaRecord?: object }} params
+   * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
+   */
+  aiGradeOpenMath: (params) => ipcRenderer.invoke('skorz:aiGradeOpenMath', params),
 });

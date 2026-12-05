@@ -14,6 +14,7 @@ import { writeGradeXlsx } from '../src/xlsx-writer.mjs';
 import { writeIncorrectAnswersTxt } from '../src/txt-writer.mjs';
 import { buildMathVisionPrompt, parseVisionResponse } from '../src/ai-vision.mjs';
 import { buildWritingPrompt, parseWritingResponse, isKnownAssignment } from '../src/ai-writing.mjs';
+import { buildOpenMathPrompt, parseOpenMathResponse, isOpenMathAssignment } from '../src/open-math.mjs';
 import { createProposal } from '../src/proposal.mjs';
 
 let mainWindow = null;
@@ -175,6 +176,39 @@ ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord, 
     if (!info) continue;
     if (info.needsReview) aiComments[qId] = `AI answer uncertain for ${qId}; teacher review required`;
     else if (!info.pointsEarned) aiComments[qId] = `AI marked ${qId} incorrect`;
+  }
+  const proposal = createProposal({
+    assignment,
+    mediaRecord: mediaRecord || { studentName: 'Unknown' },
+    rawPointsEarned: parsed.rawPointsEarned,
+    aiComments,
+  });
+  return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
+});
+
+/**
+ * IPC: Run AI open-math grading proposal for a no-known-answer math assignment (Slice 5).
+ * AI proposes a score from the work shown (no answer key); teacher must confirm before any
+ * file write (existing skorz:save-grade-files gate re-checks confirmation). gradeFromRaw final.
+ */
+ipcMain.handle('skorz:aiGradeOpenMath', async (event, { assignment, mediaRecord } = {}) => {
+  if (!assignment) {
+    throw new Error('An assignment is required');
+  }
+  if (!isOpenMathAssignment(assignment)) {
+    throw new Error('Open math grading requires an openMath assignment');
+  }
+  const prompt = buildOpenMathPrompt({ assignment, frameMeta: {} });
+  const responseText = await callAiVision({ prompt });
+  const parsed = parseOpenMathResponse(responseText, {
+    pointsPerQuestion: assignment.pointsPerQuestion || {},
+    questionIds: Object.keys(assignment.pointsPerQuestion || {}),
+  });
+  const aiComments = {};
+  const perQuestion = parsed.perQuestion || {};
+  for (const [qId, info] of Object.entries(perQuestion)) {
+    if (!info) continue;
+    if (info.needsReview) aiComments[qId] = `AI answer uncertain for ${qId}; teacher review required`;
   }
   const proposal = createProposal({
     assignment,
