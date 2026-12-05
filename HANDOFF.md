@@ -90,6 +90,7 @@ Optional export to email/SMS is **stubbed** (no cloud creds configured yet; file
 ### Slice 4 — English writing / non-math
 - Non-math subjects: final correct answers only (per current user direction).
 - English writing scope needs careful definition (short answer vs essay rubric). Current assumption: short written answers graded against known key unless changed.
+- **Slice 4 implementation landed (2026-12-05)**: pure helpers `src/ai-writing.mjs` (`buildWritingPrompt`, `parseWritingResponse`, `isKnownAssignment`) + IPC `skorz:aiGradeWriting` + preload/renderer wiring landed (`43479a2`, `5840b9f`); tests `ai-writing` + full suite **57/57 passing**; `npm run dist` OK. Known-assignment gate + preloaded rubric enforced server-side; AI proposal → teacher review/confirm → `gradeFromRaw` final authority; no writes before confirm; rubric authoring deferred (later slice). Owner decision: first iteration grades **known Pedalion assignments only**; rubric comes preloaded from Pedalion; rubric authoring deferred.
 
 ### Slice 5 — No-known-answer math exception
 - Allow grading without known answers only for some math (physics/calculus/some chemistry etc.), with strong review/guardrails.
