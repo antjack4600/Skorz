@@ -61,6 +61,9 @@
 
         <label for="teacherComment">Overall comment</label>
         <textarea id="teacherComment" name="teacherComment" rows="3"></textarea>
+
+        <label for="studentWriting">Student writing (for AI grading)</label>
+        <textarea id="studentWriting" name="studentWriting" rows="4" placeholder="Paste or capture the student’s written answer for AI grading"></textarea>
       </fieldset>
 
       <fieldset>
@@ -72,6 +75,7 @@
 
       <button type="submit">Confirm &amp; Create Files</button>
       <button type="button" id="aiGradeBtn" style="margin-left:0.5rem;">Run AI Math Grade</button>
+      <button type="button" id="aiWritingGradeBtn" style="margin-left:0.5rem;">Run AI Writing Grade</button>
       <button type="button" id="editScoreBtn" style="margin-left:0.5rem;">Edit Proposed Score</button>
     </form>
 

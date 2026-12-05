@@ -13,6 +13,7 @@ import { gradeFromRaw } from '../src/grading.mjs';
 import { writeGradeXlsx } from '../src/xlsx-writer.mjs';
 import { writeIncorrectAnswersTxt } from '../src/txt-writer.mjs';
 import { buildMathVisionPrompt, parseVisionResponse } from '../src/ai-vision.mjs';
+import { buildWritingPrompt, parseWritingResponse, isKnownAssignment } from '../src/ai-writing.mjs';
 import { createProposal } from '../src/proposal.mjs';
 
 let mainWindow = null;
@@ -130,7 +131,7 @@ ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) =
  */
 let mathVisionClient = null;
 
-async function callMathVision({ prompt, image } = {}) {
+async function callAiVision({ prompt, image } = {}) {
   // AI vision provider adapter (Slice 2): cloud call with key from secret store (chmod 600, outside repo).
   // Secret file: /home/anthony/.config/opencode/skorz-vision.json -> { apiKey, baseUrl?, model? }
   const fsMod = await import('node:fs');
@@ -162,11 +163,49 @@ ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord, 
     throw new Error('A valid assignment is required');
   }
   const prompt = buildMathVisionPrompt({ assignment, frameMeta: frame || {} });
-  const responseText = await callMathVision({ prompt, image: typeof image === 'string' && image ? image : undefined });
+  const responseText = await callAiVision({ prompt, image: typeof image === 'string' && image ? image : undefined });
   const parsed = parseVisionResponse(responseText, {
     pointsPerQuestion: assignment.pointsPerQuestion || {},
     questionIds: Object.keys(assignment.pointsPerQuestion || {}),
     totalPointsPossible: assignment.totalPointsPossible,
+  });
+  const aiComments = {};
+  const perQuestion = parsed.perQuestion || {};
+  for (const [qId, info] of Object.entries(perQuestion)) {
+    if (!info) continue;
+    if (info.needsReview) aiComments[qId] = `AI answer uncertain for ${qId}; teacher review required`;
+    else if (!info.pointsEarned) aiComments[qId] = `AI marked ${qId} incorrect`;
+  }
+  const proposal = createProposal({
+    assignment,
+    mediaRecord: mediaRecord || { studentName: 'Unknown' },
+    rawPointsEarned: parsed.rawPointsEarned,
+    aiComments,
+  });
+  return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
+});
+
+/**
+ * IPC: Run AI writing grading proposal for a known Pedalion assignment (Slice 4, English writing).
+ * AI rubric-based scoring proposes points; teacher must confirm before any file write
+ * (existing skorz:save-grade-files gate re-checks confirmation). gradeFromRaw stays final.
+ */
+ipcMain.handle('skorz:aiGradeWriting', async (event, { assignment, mediaRecord, writing } = {}) => {
+  if (!assignment || !Number.isFinite(assignment.totalPointsPossible)) {
+    throw new Error('A valid assignment is required');
+  }
+  if (!isKnownAssignment(assignment)) {
+    throw new Error('AI writing grading is only available for known Pedalion assignments');
+  }
+  if (!assignment.rubric) {
+    throw new Error('A preloaded rubric is required for AI writing grading');
+  }
+  const prompt = buildWritingPrompt({ assignment, studentWriting: typeof writing === 'string' ? writing : '' });
+  const responseText = await callAiVision({ prompt });
+  const parsed = parseWritingResponse(responseText, {
+    pointsPerQuestion: assignment.pointsPerQuestion || {},
+    questionIds: Object.keys(assignment.pointsPerQuestion || {}),
+    rubric: assignment.rubric,
   });
   const aiComments = {};
   const perQuestion = parsed.perQuestion || {};

@@ -21,4 +21,11 @@ contextBridge.exposeInMainWorld('skorzApi', {
    * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
    */
   aiGrade: (params) => ipcRenderer.invoke('skorz:aiGrade', params),
+
+  /**
+   * Run AI writing grading proposal for a known Pedalion assignment (Slice 4).
+   * @param {{ assignment: object, mediaRecord?: object, writing?: string }} params
+   * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
+   */
+  aiGradeWriting: (params) => ipcRenderer.invoke('skorz:aiGradeWriting', params),
 });

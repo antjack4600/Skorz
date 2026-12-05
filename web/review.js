@@ -11,6 +11,7 @@ import { getMediaRecord } from '../src/media-store.mjs';
 import { gradeFromRaw } from '../src/grading.mjs';
 import { getLocalBlob } from '../src/blob-store.mjs';
 import { createProposal } from '../src/proposal.mjs';
+import { isKnownAssignment } from '../src/ai-writing.mjs';
 import { readBubbleSheetMedia } from './scantron-reader.mjs';
 import { mapScantronReadingToQuestion } from '../src/scantron-review.mjs';
 
@@ -24,6 +25,7 @@ const answerKeyPreview = document.getElementById('answerKeyPreview');
 const gradingModeNotice = document.getElementById('gradingModeNotice');
 const needsReviewSummary = document.getElementById('needsReviewSummary');
 const aiGradeBtn = document.getElementById('aiGradeBtn');
+const aiWritingGradeBtn = document.getElementById('aiWritingGradeBtn');
 
 const reviewStudentName = document.getElementById('reviewStudentName');
 const reviewAssignmentName = document.getElementById('reviewAssignmentName');
@@ -533,6 +535,52 @@ if (aiGradeBtn) {
       showMessage(`AI grade failed: ${err.message}`, 'error');
     } finally {
       aiGradeBtn.disabled = false;
+    }
+  });
+}
+
+/**
+ * Run AI English writing grading proposal (Slice 4). AI rubric-based proposal
+ * only; teacher confirms via existing flow before any file write. Only known
+ * Pedalion assignments are eligible; preloaded rubric is required.
+ */
+if (aiWritingGradeBtn) {
+  aiWritingGradeBtn.addEventListener('click', async () => {
+    if (currentAssignment.answerKeyType === 'bubble-sheet') {
+      showMessage('AI writing grading is for text-based writing assignments; bubble sheets use local OMR.', 'info');
+      return;
+    }
+    if (!isKnownAssignment(currentAssignment)) {
+      showMessage('AI writing grading is only available for known Pedalion assignments.', 'error');
+      return;
+    }
+    const writingEl = document.getElementById('studentWriting');
+    const writing = writingEl ? writingEl.value : '';
+    aiWritingGradeBtn.disabled = true;
+    try {
+      const res = await window.skorzApi.aiGradeWriting({ assignment: currentAssignment, mediaRecord: currentMedia, writing });
+      const proposal = res.proposal;
+      const ids = Object.keys(currentAssignment.pointsPerQuestion || {});
+      let totalEarned = 0;
+      ids.forEach((qId) => {
+        const info = proposal?.perQuestion?.[qId];
+        const pts = info?.points ?? 0;
+        const input = questionBreakdown.querySelector(`[name="points_${CSS.escape(qId)}"]`);
+        if (input) {
+          input.value = String(pts);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        totalEarned += pts;
+      });
+      if (res.needsReview) {
+        showMessage('AI writing answers had low confidence; teacher review required before confirming.', 'info');
+      } else {
+        showMessage('AI writing grade proposed. Review the breakdown and confirm before files are written.', 'info');
+      }
+    } catch (err) {
+      showMessage(`AI writing grade failed: ${err.message}`, 'error');
+    } finally {
+      aiWritingGradeBtn.disabled = false;
     }
   });
 }
