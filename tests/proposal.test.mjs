@@ -104,3 +104,28 @@ test('proposal is not confirmed by default', () => {
   assert.equal(p.confirmedBy, null);
   assert.equal(p.confirmedAt, null);
 });
+
+test('teacher-decided partial credit applies to flagged incorrect for grade 4', () => {
+  const p = createProposal({
+    assignment: { totalPointsPossible: 10, gradeLevel: '4', pointsPerQuestion: { q1: 5, q2: 5 } },
+    mediaRecord: { id: 'm8', studentName: 'Ivy' },
+    rawPointsEarned: 5,
+    aiComments: { q1: 'Wrong equation' },
+    teacherPointsById: { q1: 2 },
+  });
+  assert.equal(p.perQuestion.q1.correct, false);
+  assert.equal(p.perQuestion.q1.points, 2);
+  assert.equal(p.pointsEarned, 7);
+});
+
+test('below grade 4 keeps final-answer-only (teacher partial ignored)', () => {
+  const p = createProposal({
+    assignment: { totalPointsPossible: 10, gradeLevel: '3', pointsPerQuestion: { q1: 5, q2: 5 } },
+    mediaRecord: { id: 'm9', studentName: 'Jon' },
+    rawPointsEarned: 5,
+    aiComments: { q1: 'Wrong equation' },
+    teacherPointsById: { q1: 2 },
+  });
+  assert.equal(p.perQuestion.q1.points, 0);
+  assert.equal(p.pointsEarned, 5);
+});

@@ -11,6 +11,7 @@
  */
 
 import { gradeFromRaw } from './grading.mjs';
+import { canUsePartialCredit } from './partial-credit.mjs';
 
 /**
  * Create a grading proposal from an assignment and captured media.
@@ -21,6 +22,7 @@ import { gradeFromRaw } from './grading.mjs';
  * @param {number} params.rawPointsEarned - Points the student earned (proposed by AI/OCR)
  * @param {Record<string, string>} [params.studentBubbles] - Student's filled bubbles (bubble-sheet mode)
  * @param {Record<string, string>} [params.aiComments] - AI-suggested comments per question
+ * @param {Record<string, number>} [params.teacherPointsById] - Teacher-entered partial credit per question (flagged-incorrect only, when partial credit is allowed)
  * @returns {Object} Proposal { id, assignmentId, studentName, dateGraded, totalPointsPossible,
  *   pointsEarned, percent, letter, passed, perQuestion, incorrectNotes, isBubbleSheet,
  *   confirmed, confirmedBy, confirmedAt }
@@ -31,6 +33,7 @@ export function createProposal({
   rawPointsEarned = 0,
   studentBubbles = {},
   aiComments = {},
+  teacherPointsById = {},
 }) {
   const { totalPointsPossible, pointsPerQuestion, answerKeyType, answerKeyBubbles } = assignment;
 
@@ -57,22 +60,27 @@ export function createProposal({
       pointsEarned = correct ? pointsPossible : 0;
       bubblePointsEarned += pointsEarned;
     } else {
-      // Non-bubble-sheet: award points up to remaining budget.
-      // AI comments mark specific questions as incorrect.
       const isIncorrect = !!aiComments[qId];
-      if (!isIncorrect && pointsRemaining >= pointsPossible) {
-        correct = true;
-        pointsEarned = pointsPossible;
-        pointsRemaining -= pointsPossible;
-      } else if (isIncorrect) {
-        correct = false;
-        pointsEarned = 0;
-        // Don't deduct from remaining; AI may have partial credit logic later
+      if (!isIncorrect) {
+        // Award points up to remaining budget (AI did not flag this question).
+        if (pointsRemaining >= pointsPossible) {
+          correct = true;
+          pointsEarned = pointsPossible;
+          pointsRemaining -= pointsPossible;
+        } else {
+          // No comment and not enough remaining — award what's left
+          correct = pointsRemaining > 0;
+          pointsEarned = Math.min(pointsRemaining, pointsPossible);
+          pointsRemaining = Math.max(0, pointsRemaining - pointsEarned);
+        }
       } else {
-        // No comment and not enough remaining — award what's left
-        correct = pointsRemaining > 0;
-        pointsEarned = Math.min(pointsRemaining, pointsPossible);
-        pointsRemaining = Math.max(0, pointsRemaining - pointsEarned);
+        // Teacher decides whether a flagged-incorrect final answer earns
+        // partial credit. Below grade 4 (final answer only) no partial credit
+        // is applied; the teacher may grant partial points via teacherPointsById.
+        const teacherGrants = canUsePartialCredit(assignment.gradeLevel) ? Number(teacherPointsById?.[qId]) || 0 : 0;
+        const awarded = Number.isFinite(teacherGrants) && teacherGrants > 0 ? Math.min(teacherGrants, pointsPossible) : 0;
+        correct = awarded > 0 && awarded >= pointsPossible;
+        pointsEarned = awarded;
       }
     }
 
@@ -88,7 +96,10 @@ export function createProposal({
     }
   }
 
-  const scoreForGrade = answerKeyType === 'bubble-sheet' ? bubblePointsEarned : rawPointsEarned;
+  // Final score: sum of per-question earned (bubble-sheet: bubble matches;
+  // non-bubble: AI answers + teacher-decided partial credit on flagged questions).
+  const earnedTotal = Object.values(perQuestion).reduce((sum, q) => sum + (Number(q?.points) || 0), 0);
+  const scoreForGrade = answerKeyType === 'bubble-sheet' ? bubblePointsEarned : earnedTotal;
   const graded = gradeFromRaw(scoreForGrade, totalPointsPossible);
 
   return {
