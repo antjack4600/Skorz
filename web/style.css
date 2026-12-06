@@ -346,6 +346,58 @@ button:disabled {
   transform: none !important;
 }
 
+/* Language & Color buttons — top-right, same size, visible on all pages */
+.lang-color-btns {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 1000;
+  align-items: center;
+}
+
+.lang-color-btns button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition), background var(--transition), color var(--transition);
+}
+
+.lang-color-btns button:hover {
+  transform: scale(1.1);
+  background: var(--surface-alt);
+  color: var(--brand-2);
+}
+
+.lang-color-btns button:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+}
+
+/* Language button — flag icon */
+.lang-btn::after {
+  font-size: 20px;
+  content: "🇺🇸";
+  display: block;
+}
+
+/* Color button — color swatch indicator */
+.color-btn::after {
+  font-size: 16px;
+  content: "▲";
+  display: block;
+}
+
+/* Captive-state: hide focus outline when not focused (already handled above) */
+
 .capture-buttons {
   display: flex;
   gap: 0.75rem;

@@ -26,6 +26,10 @@
       </div>
       <p>Review student work and confirm the score</p>
       <nav aria-label="Main navigation"><a href="assignment-form.html">Assignment</a><a href="capture.html">Capture work</a><a href="review.html" aria-current="page">Review</a></nav>
+      <div class="lang-color-btns">
+        <button class="lang-btn" aria-label="Change language" title="Language"></button>
+        <button class="color-btn" aria-label="Change colors" title="Colors"></button>
+      </div>
     </div>
   </header>
 
@@ -84,5 +88,33 @@
   </main>
 
   <script src="review.js" type="module"></script>
+  <script>
+  // Language & Color button handlers
+  document.addEventListener('DOMContentLoaded', () => {
+    const langBtn = document.querySelector('.lang-btn');
+    const colorBtn = document.querySelector('.color-btn');
+
+    // Language button — change page language/characters
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        // Toggle lang attribute between en and a target language
+        const html = document.documentElement;
+        const currentLang = html.getAttribute('lang');
+        const newLang = currentLang === 'en' ? 'my' : 'en';
+        html.setAttribute('lang', newLang);
+        langBtn.setAttribute('aria-label', newLang === 'en' ? 'Change to Burmese' : 'Change to English');
+        showMessage(`Language changed to ${newLang.toUpperCase()}`);
+      });
+    }
+
+    // Color button — change character colors/appearance
+    if (colorBtn) {
+      colorBtn.addEventListener('click', () => {
+        document.body.classList.toggle('color-mode');
+        showMessage('Color mode ' + (document.body.classList.contains('color-mode') ? 'enabled' : 'disabled'));
+      });
+    }
+  });
+  </script>
 </body>
 </html>

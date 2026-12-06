@@ -16,6 +16,10 @@
       </div>
       <p>Create a new assignment</p>
       <nav aria-label="Main navigation"><a href="assignment-form.html" aria-current="page">Assignment</a><a href="capture.html">Capture work</a><a href="review.html">Review</a></nav>
+      <div class="lang-color-btns">
+        <button class="lang-btn" aria-label="Change language" title="Language"></button>
+        <button class="color-btn" aria-label="Change colors" title="Colors"></button>
+      </div>
     </div>
   </header>
 
@@ -38,12 +42,26 @@
 
         <label for="totalPointsPossible">Total points possible</label>
         <input type="number" id="totalPointsPossible" name="totalPointsPossible" required
-               min="0.01" step="any" placeholder="e.g. 50">
+               min="0.01" step="any" placeholder="e.g. 10">
+      </fieldset>
+
+      <fieldset>
+        <legend>Worksheet ID (Optional but Recommended)</legend>
+        <p>Enter the worksheet ID from the printed Pedillion worksheet. This auto-populates subject, points, and question types.</p>
+        
+        <label for="worksheetId">Worksheet ID</label>
+        <input type="text" id="worksheetId" name="worksheetId" placeholder="e.g. PED-ENG-prek-001">
+        <button type="button" id="lookupWorkshetIdBtn">Lookup Worksheet</button>
+        <div id="worksheetInfo" style="margin-top: 10px; padding: 10px; background: #f0f0f0; display: none; border-radius: 4px;">
+          <p><strong>Subject:</strong> <span id="worksheetSubject">—</span></p>
+          <p><strong>Points:</strong> <span id="worksheetPoints">—</span></p>
+          <p><strong>Question Types:</strong> <span id="worksheetTypes">—</span></p>
+        </div>
       </fieldset>
 
       <fieldset>
         <legend>Points per Question</legend>
-        <p id="pointsHint">Enter the point value for each question.</p>
+        <p id="pointsHint">Enter the point value for each question. Total will be calculated automatically.</p>
         <div id="pointsList">
           <!-- Dynamically added question rows -->
         </div>
@@ -58,7 +76,15 @@
           <option value="image">Image (photo/scan)</option>
           <option value="pdf">PDF document</option>
           <option value="bubble-sheet">Bubble sheet (Scantron)</option>
+          <option value="pedillion">Pedillion worksheet (import)</option>
         </select>
+
+        <div id="pedillionImportSection" style="display: none; margin-top: 10px;">
+          <label>Import from Pedillion</label>
+          <input type="file" id="pedalionFile" accept=".json" style="margin-bottom: 5px;">
+          <button type="button" id="importPedalionBtn">Convert Pedillion Assignment</button>
+          <p id="pedalionStatus" style="font-size: 0.8rem; margin-top: 5px; color: var(--muted);"></p>
+        </div>
 
         <label for="answerKeyFile">Answer key file</label>
         <input type="file" id="answerKeyFile" name="answerKeyFile" accept=".txt,.pdf,.jpg,.jpeg,.png">
@@ -70,11 +96,41 @@
       </fieldset>
 
       <button type="submit">Create Assignment</button>
+
+      <div id="message" role="status" aria-live="polite"></div>
     </form>
 
     <div id="message" role="status" aria-live="polite"></div>
   </main>
 
   <script src="assignment-form.js" type="module"></script>
+  <script>
+  // Language & Color button handlers
+  document.addEventListener('DOMContentLoaded', () => {
+    const langBtn = document.querySelector('.lang-btn');
+    const colorBtn = document.querySelector('.color-btn');
+
+    // Language button — change page language/characters
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        // Toggle lang attribute between en and a target language
+        const html = document.documentElement;
+        const currentLang = html.getAttribute('lang');
+        const newLang = currentLang === 'en' ? 'my' : 'en';
+        html.setAttribute('lang', newLang);
+        langBtn.setAttribute('aria-label', newLang === 'en' ? 'Change to Burmese' : 'Change to English');
+        showMessage(`Language changed to ${newLang.toUpperCase()}`);
+      });
+    }
+
+    // Color button — change character colors/appearance
+    if (colorBtn) {
+      colorBtn.addEventListener('click', () => {
+        document.body.classList.toggle('color-mode');
+        showMessage('Color mode ' + (document.body.classList.contains('color-mode') ? 'enabled' : 'disabled'));
+      });
+    }
+  });
+  </script>
 </body>
 </html>
