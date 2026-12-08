@@ -77,6 +77,28 @@
 
       <div id="incorrectNotes" style="margin-top:1rem;"></div>
 
+      <fieldset id="pasmsSyncPanel" style="margin-top:1rem;">
+        <legend>PASMS Sync (optional)</legend>
+        <p class="notice">Local-first. Skorz works without sign-in. Link a PASMS account to auto-upload confirmed grades and incorrect-question feedback to PASMS.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;">
+          <label>Firebase API key <input id="pasmsApiKey" type="text" placeholder="apiKey"></label>
+          <label>Auth domain <input id="pasmsAuthDomain" type="text" placeholder="project.firebaseapp.com"></label>
+          <label>Project ID <input id="pasmsProjectId" type="text" placeholder="project-id"></label>
+          <label>PASMS email <input id="pasmsEmail" type="email" placeholder="name@example.com"></label>
+          <label>PASMS password <input id="pasmsPassword" type="password" placeholder="password"></label>
+          <label>Student ID (PASMS mapping) <input id="pasmsStudentId" type="text" placeholder="student id"></label>
+          <label>School ID (PASMS mapping) <input id="pasmsSchoolId" type="text" placeholder="school id"></label>
+          <label>Term <input id="pasmsTerm" type="text" placeholder="Term 1"></label>
+        </div>
+        <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="pasmsSaveBtn">Save PASMS settings</button>
+          <button type="button" id="pasmsConnectBtn">Connect PASMS</button>
+          <button type="button" id="pasmsDisconnectBtn">Disconnect</button>
+          <button type="button" id="pasmsSyncNowBtn">Sync pending</button>
+          <span id="pasmsStatus" class="notice" style="margin:0;"></span>
+        </div>
+      </fieldset>
+
       <button type="submit">Confirm &amp; Create Files</button>
       <button type="button" id="aiGradeBtn" style="margin-left:0.5rem;">Run AI Math Grade</button>
       <button type="button" id="aiWritingGradeBtn" style="margin-left:0.5rem;">Run AI Writing Grade</button>

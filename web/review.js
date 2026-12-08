@@ -15,6 +15,7 @@ import { isKnownAssignment } from '../src/ai-writing.mjs';
 import { isOpenMathAssignment } from '../src/open-math.mjs';
 import { readBubbleSheetMedia } from './scantron-reader.mjs';
 import { mapScantronReadingToQuestion } from '../src/scantron-review.mjs';
+import { getPasmsLink, savePasmsLink, getOutbox, connectPasms, disconnectPasms, syncPending, enqueueAndSyncConfirmedResult } from './pasms-sync.js';
 
 const form = document.getElementById('reviewForm');
 const loading = document.getElementById('loading');
@@ -340,6 +341,86 @@ function renderIncorrectNotes(questionIds, formData) {
 /**
  * Load assignment and media record from session storage.
  */
+function refreshPasmsStatus() {
+  const el = document.getElementById('pasmsStatus');
+  if (!el) return;
+  const link = getPasmsLink();
+  const outbox = getOutbox();
+  const pending = outbox.filter(i => i.status !== 'synced').length;
+  const linked = Boolean(link.enabled && link.pasms_user_id);
+  el.textContent = `${linked ? 'Linked' : 'Not linked'}${link.pasms_email ? ` (${link.pasms_email})` : ''} · pending ${pending}${link.lastError ? ` · error: ${link.lastError}` : ''}`;
+}
+
+function initPasmsPanel() {
+  const link = getPasmsLink();
+  const set = (id, val) => { const el = document.getElementById(id); if (el && val != null && el.value === '') el.value = val; };
+  set('pasmsApiKey', link.apiKey || '');
+  set('pasmsAuthDomain', link.authDomain || '');
+  set('pasmsProjectId', link.projectId || '');
+  set('pasmsEmail', link.pasms_email || '');
+  set('pasmsStudentId', link.student_id || '');
+  set('pasmsSchoolId', link.school_id || '');
+  set('pasmsTerm', link.term || '');
+  refreshPasmsStatus();
+
+  document.getElementById('pasmsSaveBtn')?.addEventListener('click', () => {
+    const next = {
+      ...getPasmsLink(),
+      enabled: getPasmsLink().enabled || false,
+      apiKey: document.getElementById('pasmsApiKey').value.trim(),
+      authDomain: document.getElementById('pasmsAuthDomain').value.trim(),
+      projectId: document.getElementById('pasmsProjectId').value.trim(),
+      student_id: document.getElementById('pasmsStudentId').value.trim() || null,
+      school_id: document.getElementById('pasmsSchoolId').value.trim() || null,
+      term: document.getElementById('pasmsTerm').value.trim() || null
+    };
+    savePasmsLink(next);
+    refreshPasmsStatus();
+    showMessage('PASMS settings saved locally.', 'info');
+  });
+
+  document.getElementById('pasmsConnectBtn')?.addEventListener('click', async () => {
+    try {
+      const next = {
+        ...getPasmsLink(),
+        apiKey: document.getElementById('pasmsApiKey').value.trim(),
+        authDomain: document.getElementById('pasmsAuthDomain').value.trim(),
+        projectId: document.getElementById('pasmsProjectId').value.trim(),
+        student_id: document.getElementById('pasmsStudentId').value.trim() || null,
+        school_id: document.getElementById('pasmsSchoolId').value.trim() || null,
+        term: document.getElementById('pasmsTerm').value.trim() || null
+      };
+      const email = document.getElementById('pasmsEmail').value.trim();
+      const password = document.getElementById('pasmsPassword').value;
+      await connectPasms(next, email, password);
+      const pw = document.getElementById('pasmsPassword'); if (pw) pw.value = '';
+      refreshPasmsStatus();
+      showMessage('PASMS account connected.', 'success');
+    } catch (err) {
+      showMessage(`PASMS connect failed: ${err.message}`, 'error');
+      refreshPasmsStatus();
+    }
+  });
+
+  document.getElementById('pasmsDisconnectBtn')?.addEventListener('click', async () => {
+    await disconnectPasms();
+    refreshPasmsStatus();
+    showMessage('PASMS disconnected.', 'info');
+  });
+
+  document.getElementById('pasmsSyncNowBtn')?.addEventListener('click', async () => {
+    try {
+      const res = await syncPending(getPasmsLink());
+      refreshPasmsStatus();
+      if (res.skipped) showMessage('PASMS sync skipped (not connected or not signed in).', 'info');
+      else showMessage(`PASMS sync: ${res.syncedIds.length} synced, ${res.failed.length} failed.`, res.failed.length ? 'error' : 'success');
+    } catch (err) {
+      showMessage(`PASMS sync failed: ${err.message}`, 'error');
+      refreshPasmsStatus();
+    }
+  });
+}
+
 async function load() {
   const assignmentId = sessionStorage.getItem('skorz_current_assignment_id');
   const mediaId = sessionStorage.getItem('skorz_current_media_id');
@@ -758,6 +839,25 @@ form.addEventListener('submit', async (event) => {
     draftSaveError ? 'error' : 'info');
   }
 
+  // PASMS sync (optional, local-first). Only after teacher-confirmed result.
+  try {
+    const syncRes = await enqueueAndSyncConfirmedResult(confirmedResult, {
+      studentId: document.getElementById('pasmsStudentId')?.value?.trim() || null,
+      schoolId: document.getElementById('pasmsSchoolId')?.value?.trim() || null,
+      term: document.getElementById('pasmsTerm')?.value?.trim() || null
+    });
+    if (syncRes.linked) {
+      if (syncRes.error) showMessage(`Grade saved locally. PASMS sync pending: ${syncRes.error}`, 'info');
+      else if (syncRes.synced > 0) showMessage(`Grade saved. Synced ${syncRes.synced} PASMS record(s).`, 'success');
+    } else {
+      console.log('PASMS not linked; grade queued locally only.');
+    }
+    refreshPasmsStatus();
+  } catch (err) {
+    console.error('PASMS sync error:', err);
+    showMessage(`Grade saved locally. PASMS sync error: ${err.message}`, 'info');
+  }
+
   // Store the confirmed result id for the export page
   sessionStorage.setItem('skorz_current_result_id', confirmedResult.id);
 
@@ -791,4 +891,5 @@ function showExportOptions() {
 }
 
 // Initialize
+initPasmsPanel();
 load();
