@@ -15,6 +15,7 @@ import { writeIncorrectAnswersTxt } from '../src/txt-writer.mjs';
 import { buildMathVisionPrompt, parseVisionResponse } from '../src/ai-vision.mjs';
 import { buildWritingPrompt, parseWritingResponse, isKnownAssignment } from '../src/ai-writing.mjs';
 import { buildOpenMathPrompt, parseOpenMathResponse, isOpenMathAssignment } from '../src/open-math.mjs';
+import { loadPedalionWorksheet, pedalionWorksheetToAssignment } from '../src/worksheet-loader.mjs';
 import { createProposal } from '../src/proposal.mjs';
 
 let mainWindow = null;
@@ -248,6 +249,19 @@ ipcMain.handle('skorz:aiGrade', async (event, { assignment, frame, mediaRecord, 
   return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });
 
+ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => {
+  if (!pdfPath || typeof pdfPath !== 'string') {
+    throw new Error('pdfPath is required');
+  }
+  const result = loadPedalionWorksheet(pdfPath);
+  if (!result.ok) {
+    return { ok: false, error: result.error, errors: result.errors || [] };
+  }
+  const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
+  return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
+});
+
+
 /**
  * IPC: Run AI open-math grading proposal for a no-known-answer math assignment (Slice 5).
  * AI proposes a score from the work shown (no answer key); teacher must confirm before any
@@ -280,6 +294,19 @@ ipcMain.handle('skorz:aiGradeOpenMath', async (event, { assignment, mediaRecord 
   });
   return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });
+
+ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => {
+  if (!pdfPath || typeof pdfPath !== 'string') {
+    throw new Error('pdfPath is required');
+  }
+  const result = loadPedalionWorksheet(pdfPath);
+  if (!result.ok) {
+    return { ok: false, error: result.error, errors: result.errors || [] };
+  }
+  const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
+  return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
+});
+
 
 /**
  * IPC: Run AI writing grading proposal for a known Pedalion assignment (Slice 4, English writing).
@@ -318,3 +345,16 @@ ipcMain.handle('skorz:aiGradeWriting', async (event, { assignment, mediaRecord, 
   });
   return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });
+
+ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => {
+  if (!pdfPath || typeof pdfPath !== 'string') {
+    throw new Error('pdfPath is required');
+  }
+  const result = loadPedalionWorksheet(pdfPath);
+  if (!result.ok) {
+    return { ok: false, error: result.error, errors: result.errors || [] };
+  }
+  const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
+  return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
+});
+

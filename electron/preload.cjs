@@ -35,4 +35,11 @@ contextBridge.exposeInMainWorld('skorzApi', {
    * @returns {Promise<{proposal: object, needsReview: boolean, answers: Array}>}
    */
   aiGradeOpenMath: (params) => ipcRenderer.invoke('skorz:aiGradeOpenMath', params),
+
+  /**
+   * Load a Pedalion worksheet PDF+JSON pair by PDF path.
+   * @param {{ pdfPath: string }} params
+   * @returns {Promise<{ok: boolean, worksheet?: object, assignmentSeed?: object, jsonPath?: string, error?: string}>}
+   */
+  loadWorksheetPair: (params) => ipcRenderer.invoke('skorz:load-worksheet-pair', params),
 });

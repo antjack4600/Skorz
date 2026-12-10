@@ -517,3 +517,47 @@ updateAnswerKeyRequirements();
 
 // Worksheet ID lookup button
 lookupWorksheetBtn.addEventListener('click', lookupWorksheetId);
+// --- Pedalion worksheet PDF+JSON auto-load (Electron) ---
+async function tryLoadPedalionWorksheetPair(file) {
+  if (!file || !file.name || !file.name.toLowerCase().endsWith('.pdf')) return;
+  const api = window.skorzApi;
+  if (!api?.loadWorksheetPair || !file.path) return; // Electron path required
+  try {
+    const res = await api.loadWorksheetPair({ pdfPath: file.path });
+    if (!res?.ok || !res.assignmentSeed) {
+      if (res?.error) console.warn('Worksheet pair not loaded:', res.error);
+      return;
+    }
+    const seed = res.assignmentSeed;
+    const nameEl = document.getElementById('name') || document.getElementById('assignmentName');
+    const subjectEl = document.getElementById('subject');
+    const gradeEl = document.getElementById('gradeLevel');
+    const totalEl = document.getElementById('totalPointsPossible');
+    const typeEl = document.getElementById('assignmentType');
+    if (nameEl && !nameEl.value) nameEl.value = seed.name || '';
+    if (subjectEl && seed.subject) subjectEl.value = String(seed.subject).toLowerCase();
+    if (gradeEl && seed.gradeLevel != null) gradeEl.value = String(seed.gradeLevel);
+    if (totalEl && seed.totalPointsPossible != null) totalEl.value = String(seed.totalPointsPossible);
+    if (typeEl && seed.assignmentType) typeEl.value = seed.assignmentType;
+    // Store paired filenames for save/validation
+    form.dataset.pdfFilename = seed.pdfFilename || '';
+    form.dataset.jsonFilename = seed.jsonFilename || '';
+    form.dataset.pedalionWorksheetId = seed.pedalion?.worksheet_id || '';
+    // Prefill answer key text (teacher-only form field) when empty
+    if (answerKeyType && answerKeyType.value === 'text' && seed.answerKeyText && answerKeyText && !answerKeyText.value) {
+      answerKeyText.value = seed.answerKeyText;
+    }
+    if (typeof showMessage === 'function') {
+      showMessage(`Loaded Pedalion worksheet metadata: ${seed.name} (${seed.subject}, Grade ${seed.gradeLevel}).`, 'success');
+    }
+  } catch (err) {
+    console.warn('Worksheet pair load failed:', err);
+  }
+}
+
+if (answerKeyFile) {
+  answerKeyFile.addEventListener('change', () => {
+    const file = answerKeyFile.files?.[0];
+    void tryLoadPedalionWorksheetPair(file);
+  });
+}
