@@ -297,6 +297,26 @@ function updateScoreDisplay() {
   // Color the letter
   reviewLetter.style.color = graded.passed ? '#2e7d32' : '#c62828';
 
+  // Display rubric feedback (Pedalion 4-level scale)
+  const rubricLevelEl = document.getElementById('reviewRubricLevel');
+  const rubricLabelEl = document.getElementById('reviewRubricLabel');
+  if (rubricLevelEl) {
+    rubricLevelEl.textContent = result.rubric_level !== undefined ? String(result.rubric_level) : '';
+    rubricLabelEl.textContent = result.rubric_label || '';
+  }
+
+  // Display Bloom's taxonomy levels
+  const bloomEl = document.getElementById('reviewBloomLevel');
+  if (bloomEl) {
+    bloomEl.textContent = bloomLevelStr || '—';
+  }
+
+  // Display formative checks count
+  const formativeEl = document.getElementById('reviewFormativeChecks');
+  if (formativeEl) {
+    formativeEl.textContent = formativeChecks || '—';
+  }
+
   // Update incorrect notes preview
   renderIncorrectNotes(ids, formData);
 }

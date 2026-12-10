@@ -5,7 +5,8 @@
  * using ExcelJS. The output opens in Excel, Google Sheets, and LibreOffice.
  *
  * Columns: Student, Assignment, Subject, Grade Level, Date, Total Points
- * Possible, Points Earned, Percent, Letter, Passed, Incorrect Notes
+ * Possible, Points Earned, Percent, Letter, Passed, Incorrect Notes,
+ * Rubric Level, Rubric Label, Bloom's Level, Formative Checks, Difficulty Color
  */
 
 import ExcelJS from 'exceljs';
@@ -39,6 +40,11 @@ export async function writeGradeXlsx(result, assignment) {
     'Letter',
     'Passed',
     'Incorrect Notes',
+    'Rubric Level',
+    'Rubric Label',
+    "Bloom's Level",
+    'Formative Checks',
+    'Difficulty Color',
   ];
 
   const headerRow = sheet.addRow(headers);
@@ -63,6 +69,13 @@ export async function writeGradeXlsx(result, assignment) {
     .map((n) => `${n.question}: ${n.comment || 'Incorrect'}`)
     .join('; ');
 
+  // Rubric data from the grading result (populated by gradeWithRubric)
+  const rubricLevel = result.rubric_level !== undefined ? result.rubric_level : '';
+  const rubricLabel = result.rubric_label || '';
+  const bloomLevelStr = Array.isArray(result.bloom_level) ? result.bloom_level.join(' > ') : '';
+  const formativeChecks = String(result.formative_checks || '');
+  const difficultyColor = result.difficulty_color || '#18C96B';
+
   const dataRow = sheet.addRow([
     result.studentName,
     result.assignmentName || assignment.name,
@@ -75,6 +88,11 @@ export async function writeGradeXlsx(result, assignment) {
     result.letter,
     result.passed ? 'Yes' : 'No',
     incorrectNotes || '',
+    rubricLevel,
+    rubricLabel,
+    bloomLevelStr,
+    formativeChecks,
+    difficultyColor,
   ]);
 
   dataRow.eachCell((cell) => {

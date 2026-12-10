@@ -87,14 +87,29 @@ export function parseOpenMathResponse(rawText, { pointsPerQuestion = {}, questio
  */
 export function parseQrPayload(text) {
   const cleaned = String(text || '').trim();
+  // URL form (QR chooser link): https://.../worksheet-scan.html?id=100001&worksheetId=100001&source=pedalion
+  try {
+    const u = new URL(cleaned);
+    const worksheetId = String(u.searchParams.get('worksheetId') || u.searchParams.get('id') || u.searchParams.get('worksheet_id') || u.searchParams.get('assignmentId') || '');
+    if (worksheetId) {
+      const openMath = (u.searchParams.get('openMath') || '').toLowerCase() === 'true';
+      return { worksheetId, openMath, source: u.searchParams.get('source') || undefined, url: cleaned };
+    }
+  } catch { /* not a URL */ }
   try {
     const payload = JSON.parse(cleaned);
-    const worksheetId = String(payload?.worksheetId || payload?.assignmentId || '');
-    if (!worksheetId) return null;
-    return { worksheetId, openMath: payload?.openMath === true, rubric: payload?.rubric, answerKey: payload?.answerKey };
+    if (typeof payload === 'string' || typeof payload === 'number') {
+      const worksheetId = String(payload).trim();
+      if (worksheetId) return { worksheetId, openMath: false };
+    } else if (payload && typeof payload === 'object') {
+      const worksheetId = String(payload?.worksheetId || payload?.assignmentId || payload?.id || payload?.worksheet_id || '');
+      if (worksheetId) return { worksheetId, openMath: payload?.openMath === true, rubric: payload?.rubric, answerKey: payload?.answerKey, url: payload?.url };
+    }
   } catch {
-    return null;
+    // bare numeric/slug id
   }
+  if (/^[A-Za-z0-9_-]{1,64}$/.test(cleaned)) return { worksheetId: cleaned, openMath: false };
+  return null;
 }
 
 /**

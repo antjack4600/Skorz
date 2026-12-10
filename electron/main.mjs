@@ -86,6 +86,18 @@ app.on('window-all-closed', () => {
  * @param {Object} params.result - Confirmed grading result
  * @param {Object} params.assignment - Assignment record
  */
+/**
+ * PASMS-HANDOFF:
+ * from_app: Skorz
+ * to_app: PASMS
+ * status: needed
+ * what: After scan grading, update gradebook and create student message with incorrect items.
+ * data_contract: source_app="skorz", pasms_user_id, student_id, school_id,
+ *   assignment_name, subject, term, score, points_possible, percent, scanned_at,
+ *   external_ref_id, feedback_note, incorrect_items[]
+ * notes: Message must be student-visible in PASMS inbox/messages. If no PASMS
+ *   account linked, store locally and mark sync_pending=true.
+ */
 ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) => {
   if (!result?.confirmed || !result.confirmedBy) {
     throw new Error('Teacher confirmation is required before files can be written.');
@@ -103,6 +115,13 @@ ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) =
     percent: grade.percent,
     letter: grade.letter,
     passed: grade.passed,
+    // Rubric integration fields from the assignment model
+    rubricLevel: assignment.rubricLevel,
+    rubricLabel: assignment.rubricLabel,
+    bloomLevel: assignment.bloomLevel,
+    formativeChecks: assignment.formativeChecks,
+    difficultyColor: assignment.difficultyColor,
+    assignmentType: assignment.assignmentType,
   };
 
   const exportsDir = join(app.getPath('documents'), 'Skorz', 'exports');
@@ -121,7 +140,50 @@ ipcMain.handle('skorz:save-grade-files', async (event, { result, assignment }) =
   const txtPath = join(exportsDir, txtName);
   writeFileSync(txtPath, txtContent);
 
-  return { ok: true, xlsxPath, txtPath, grade };
+  // Attempt PASMS upload if a PASMS account is linked;
+  // otherwise files are already saved locally with a "pending" flag
+  // set by the uploadToPASMS() stub in src/export.mjs.
+  try {
+    const { default: { uploadToPASMS } } = await import('../src/export.mjs');
+    const uploadResult = await uploadToPASMS(
+      {
+        assignmentName: assignment.name,
+        subject: assignment.subject,
+        scorePercent: grade.percent,
+        pointsEarned: result.pointsEarned,
+        totalPoints: assignment.totalPointsPossible,
+        letter: grade.letter,
+        passed: grade.passed,
+        incorrectQuestions: result.questionCorrectness || [],
+        scannedAt: new Date().toISOString(),
+        // Rubric integration fields
+        assignment_type: assignment.assignmentType,
+        difficulty_color: assignment.difficultyColor,
+        rubric_level: assignment.rubricLevel,
+        rubric_label: assignment.rubricLabel,
+        bloom_level: assignment.bloomLevel,
+        formative_checks: assignment.formativeChecks,
+      },
+      {
+        feedbackNote: result.teacherComments || 'No additional feedback provided.',
+        // Rubric feedback note
+        rubricNote: `${assignment.rubricLabel || '—'} (Level ${assignment.rubricLevel || '—'})`,
+      }
+    );
+    // Return upload status alongside the local file paths
+    return {
+      ok: true,
+      xlsxPath,
+      txtPath,
+      grade,
+      pasmsUpload: uploadResult,
+    };
+  } catch (e) {
+    // If upload fails (e.g., no PASMS integration yet), still return success
+    // for the local file write — the upload can be retried later.
+    console.error('PASMS upload deferred:', e);
+    return { ok: true, xlsxPath, txtPath, grade, pasmsUpload: { ok: false, message: 'PASMS upload deferred, files saved locally.' } };
+  }
 });
 
 /**

@@ -76,7 +76,7 @@ function syncScantronMode() {
   scantronHint.style.display = showGuidance ? 'block' : 'none';
   scantronHint.textContent = isBubbleSheet
     ? 'Photograph or record a short steady video of the full printed Skorz sheet. Fill one bubble per question and keep all four corner squares visible. Review detected answers before confirming.'
-    : 'Photograph or record a flat, well-lit bubble sheet so the filled choices are easy to read.';
+    : 'Photograph or record a flat, well-lit bubble sheet so the filled choices are clear to read.';
 }
 
 assignmentSelect.addEventListener('change', syncScantronMode);

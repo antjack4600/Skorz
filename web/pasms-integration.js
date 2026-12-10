@@ -146,10 +146,24 @@ async function uploadGradeToPASMS(formData, semesterConfig = {}) {
     graded_at: new Date().toISOString(),
     worksheet_id: formData.worksheetId || '',
     points_earned: pointsEarned,
-    total_points: formData.totalPointsPossible
+    total_points: formData.totalPointsPossible,
+    // Rubric integration fields (Pedalion 4-level scale + difficulty)
+    assignment_type: formData.assignmentType || 'general',
+    difficulty_color: formData.difficultyColor || '#18C96B',
+    rubric_level: formData.rubricLevel !== undefined ? formData.rubricLevel :
+      (scorePercent >= 90 ? 4 : scorePercent >= 75 ? 3 : scorePercent >= 60 ? 2 : scorePercent > 0 ? 1 : 0),
+    rubric_label: formData.rubricLabel || (scorePercent >= 90 ? 'Exemplary' : scorePercent >= 75 ? 'Proficient' : scorePercent >= 60 ? 'Developing' : scorePercent > 0 ? 'Beginning' : 'No evidence'),
   };
 
-  // TODO: In production, send this to the PASMS API:
+  PASMS-HANDOFF:
+from_app: Skorz
+to_app: PASMS
+status: needed
+what: After scan grading, update gradebook and create student message with incorrect items.
+data_contract: source_app="skorz", pasms_user_id, student_id, school_id, assignment_name, subject, term, score, points_possible, percent, scanned_at, external_ref_id, feedback_note, incorrect_items[]
+notes: Message must be student-visible in PASMS inbox/messages. If no PASMS account linked, store locally and mark sync_pending=true.
+*/
+// TODO: In production, send this to the PASMS API:
   // const response = await fetch('/api/pasms/grades', {
   //   method: 'POST',
   //   headers: { 'Content-Type': 'application/json' },

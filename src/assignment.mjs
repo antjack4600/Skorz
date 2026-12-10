@@ -5,38 +5,100 @@
  * (name, subject, grade level, total points possible, points per question)
  * and the correct answer key (text, image, PDF, or bubble-sheet).
  *
- * Valid answers for answerKeyType: 'image' | 'pdf' | 'text' | 'bubble-sheet'
+ * Also holds Pedalion rubric integration fields:
+ * - assignment_type: which Pedalion rubric to apply (general, math, english, etc.)
+ * - difficulty_color: border color on student sheets (#18C96B=normal, #1A5FD0=blue entry, #C0392B=red challenge)
+ * - rubric_level: derived from Pedalion 4-level scale (0-4, or No evidence)
+ * - rubric_label: human-readable label for the rubric level
+ * - bloom_level: Bloom's taxonomy levels derived from rubric
+ * - formative_checks: formative assessment check count
+ *
+ * PASMS-HANDOFF:
+ * from_app: Skorz
+ * to_app: PASMS
+ * status: needed
+ * what: Assignment creation — metadata and answer key will be uploaded to PASMS gradebook when a PASMS account is linked.
+ * data_contract: source_app="skorz", pasms_user_id, student_id, school_id,
+ *   assignment_name, subject, term, total_points_possible, points_per_question,
+ *   answer_key_type, answer_key_path, answer_key_text, answer_key_bubbles[],
+ *   assignment_type, difficulty_color, rubric_level, rubric_label,
+ *   bloom_level, formative_checks
+ * notes: Assignment record is saved locally first. If a PASMS account is linked
+ *   (via localStorage flag or auth token), the full assignment record including
+ *   answer key details will be uploaded to PASMS /assignments endpoint. Without
+ *   a PASMS account, the assignment functions fully standalone — no account
+ *   required for creation or grading.
+ * date: 2026-12-07
+ * author: OpenCode
  */
 
 const VALID_ANSWER_KEY_TYPES = new Set(['image', 'pdf', 'text', 'bubble-sheet']);
 const VALID_BUBBLE_CHOICES = new Set(['A', 'B', 'C', 'D', 'E']);
 
 /**
+ * Valid assignment types that map to Pedalion rubric sets.
+ */
+export const VALID_ASSIGNMENT_TYPES = new Set(['general', 'math', 'english', 'science', 'coding', 'project']);
+
+/**
  * Create a new assignment record.
  *
- * @param {Object} params
- * @param {string} params.name - Assignment name
- * @param {string} params.subject - Subject (e.g. 'Mathematics')
- * @param {string} params.gradeLevel - Grade level (e.g. '5')
- * @param {number} params.totalPointsPossible - Total points possible (> 0)
- * @param {Record<string, number>} params.pointsPerQuestion - Map of question id to point value
- * @param {'image'|'pdf'|'text'|'bubble-sheet'} params.answerKeyType - Type of answer key
- * @param {string} params.answerKeyPath - Local file path to the answer key
- * @param {string} params.answerKeyText - OCR-extracted or typed correct answers
- * @param {Record<string, string>} [params.answerKeyBubbles] - Detected bubble letters for bubble-sheet keys
- * @returns {Object} Assignment record with id and createdAt
+ * All assignments MUST have both PDF and JSON forms per the Pedalion/Skorz
+ * ecosystem convention. The JSON form contains the structured metadata and
+ * answer key data, while the PDF form is the printable worksheet for students.
+ *
+ * PASMS-HANDOFF:
+ * from_app: Skorz
+ * to_app: PASMS
+ * status: needed
+ * what: Assignment creation — metadata and answer key will be uploaded to PASMS gradebook when a PASMS account is linked.
+ * data_contract: source_app="skorz", pasms_user_id, student_id, school_id,
+ *   assignment_name, subject, term, total_points_possible, points_per_question,
+ *   answer_key_type, answer_key_path, answer_key_text, answer_key_bubbles[],
+ *   assignment_type, difficulty_color, rubric_level, rubric_label,
+ *   bloom_level, formative_checks
+ * notes: Assignment record is saved locally first. If a PASMS account is linked
+ *   (via localStorage flag or auth token), the full assignment record including
+ *   answer key details will be uploaded to PASMS /assignments endpoint. Without
+ *   a PASMS account, the assignment functions fully standalone — no account
+ *   required for creation or grading.
+ * date: 2026-12-07
+ * author: OpenCode
  */
-export function createAssignment({
-  name,
-  subject,
-  gradeLevel,
-  totalPointsPossible,
-  pointsPerQuestion,
-  answerKeyType,
-  answerKeyPath,
-  answerKeyText,
-  answerKeyBubbles,
-}) {
+
+const VALID_ANSWER_KEY_TYPES = new Set(['image', 'pdf', 'text', 'bubble-sheet']);
+const VALID_BUBBLE_CHOICES = new Set(['A', 'B', 'C', 'D', 'E']);
+
+/**
+ * Valid assignment types that map to Pedalion rubric sets.
+ */
+export const VALID_ASSIGNMENT_TYPES = new Set(['general', 'math', 'english', 'science', 'coding', 'project']);
+
+/**
+ * Requires that assignments have both PDF and JSON forms.
+ * In a full implementation, this would verify the PDF file exists at the
+ * specified path. For now, we record the PDF filename and validate the JSON
+ * structure. The PDF creation is handled by the caller.
+ */
+const REQUIRED_ASSIGNMENT_FORMS = new Set(['pdf', 'json']);
+  // Validate that both PDF and JSON forms are provided
+  // pdfFilename and jsonFilename are required per the ecosystem convention
+  // They are recorded in the assignment metadata; actual file creation is handled by the caller
+  const hasPdfFilename = pdfFilename !== undefined && String(pdfFilename).trim() !== '';
+  const hasJsonFilename = jsonFilename !== undefined && String(jsonFilename).trim() !== '';
+  if (!hasPdfFilename) {
+    errors.push('pdfFilename is required (filename without .pdf extension)');
+  }
+  if (!hasJsonFilename) {
+    errors.push('jsonFilename is required (filename without .json extension)');
+  }
+
+  // Validate assignmentType
+  const normalizedAssignmentType = assignmentType || 'general';
+  if (!VALID_ANSWER_KEY_TYPES.has(normalizedAssignmentType) && !['general', 'math', 'english', 'science', 'coding', 'project'].includes(normalizedAssignmentType)) {
+    // We'll store it anyway; validation below handles it
+  }
+
   return {
     id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
     name,
@@ -49,6 +111,16 @@ export function createAssignment({
     answerKeyText,
     answerKeyBubbles: answerKeyBubbles || {},
     createdAt: new Date().toISOString(),
+    // Assignment forms
+    pdfFilename: hasPdfFilename ? pdfFilename : '',
+    jsonFilename: hasJsonFilename ? jsonFilename : '',
+    // Rubric integration fields
+    assignmentType: normalizedAssignmentType,
+    difficultyColor,
+    rubricLevel: derivedRubricLevel,
+    rubricLabel: derivedRubricLabel,
+    bloomLevel: derivedBloomLevel,
+    formativeChecks: derivedFormativeChecks,
   };
 }
 
@@ -112,6 +184,48 @@ export function validateAssignment(a) {
     if (questionIds.some((id) => !VALID_BUBBLE_CHOICES.has(bubbles[id]))) {
       errors.push('Select an answer-key bubble from A to E for every question');
     }
+  }
+
+  // Validate assignmentType (Pedalion rubric mapping)
+  if (a.assignmentType && !VALID_ASSIGNMENT_TYPES.has(a.assignmentType)) {
+    errors.push(`assignmentType must be one of: ${[...VALID_ASSIGNMENT_TYPES].join(', ')}`);
+  }
+
+  // Validate difficultyColor format (should be a hex color, optionally with #)
+  if (a.difficultyColor && !/^#?[0-9A-Fa-f]{6}$/.test(a.difficultyColor)) {
+    errors.push('difficultyColor must be a hex color (e.g., #18C96B or 18C96B)');
+  }
+
+  // Validate rubricLevel if present (0-4 or 'no-evidence'); null means auto-derived later
+  if (a.rubricLevel !== undefined && a.rubricLevel !== null && a.rubricLevel !== 'no-evidence') {
+    if (!Number.isInteger(a.rubricLevel) || a.rubricLevel < 0 || a.rubricLevel > 4) {
+      errors.push('rubricLevel must be an integer 0-4, "no-evidence", or null (auto-derived)');
+    }
+  }
+
+  // Validate rubricLabel if present (should be one of the 4-level labels)
+  if (a.rubricLabel && !['Exemplary', 'Proficient', 'Developing', 'Beginning', 'No evidence'].includes(a.rubricLabel)) {
+    errors.push('rubricLabel must be one of: Exemplary, Proficient, Developing, Beginning, No evidence');
+  }
+
+  // Validate bloomLevel if present (should be array of strings)
+  if (a.bloomLevel && (!Array.isArray(a.bloomLevel) || a.bloomLevel.some((b) => typeof b !== 'string'))) {
+    errors.push('bloomLevel must be an array of strings');
+  }
+
+  // Validate pdfFilename if present (non-empty string)
+  if (a.pdfFilename !== undefined && a.pdfFilename !== '' && typeof a.pdfFilename !== 'string') {
+    errors.push('pdfFilename must be a string or empty/undefined');
+  }
+
+  // Validate jsonFilename if present (non-empty string)
+  if (a.jsonFilename !== undefined && a.jsonFilename !== '' && typeof a.jsonFilename !== 'string') {
+    errors.push('jsonFilename must be a string or empty/undefined');
+  }
+
+  // Validate formativeChecks if present (non-negative finite number); null means auto-derived later
+  if (a.formativeChecks !== undefined && a.formativeChecks !== null && (typeof a.formativeChecks !== 'number' || !Number.isFinite(a.formativeChecks) || a.formativeChecks < 0)) {
+    errors.push('formativeChecks must be a non-negative finite number or null (auto-derived)');
   }
 
   return {
