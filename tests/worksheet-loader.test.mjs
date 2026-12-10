@@ -13,6 +13,8 @@ import {
   loadPedalionWorksheet,
   discoverWorksheetPairs,
   pedalionWorksheetToAssignment,
+  loadWorksheetRegistry,
+  crossCheckWorksheetRegistry,
 } from '../src/worksheet-loader.mjs';
 
 function makeValidWorksheetJson(overrides = {}) {
@@ -195,4 +197,19 @@ test('pedalionWorksheetToAssignment maps to Skorz assignment shape', () => {
 
 test('WORKSHEETS_ROOT points to canonical Pedalion path', () => {
   assert.equal(WORKSHEETS_ROOT, '/home/anthony/Desktop/Edtech Products/All_Assignments/Worksheets');
+});
+
+test('crossCheckWorksheetRegistry finds matching worksheet id', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'skorz-reg-'));
+  const regPath = path.join(dir, 'registry.json');
+  fs.writeFileSync(regPath, JSON.stringify([{ worksheet_id: 'G1-MATH-001', filename: 'grade-1/math/G1_Math_Number_Bonds_to_10.pdf' }]));
+  const result = crossCheckWorksheetRegistry({ id: 'G1-MATH-001' }, regPath);
+  assert.equal(result.ok, true);
+  assert.equal(result.match.worksheet_id, 'G1-MATH-001');
+});
+
+test('crossCheckWorksheetRegistry warns when registry missing', () => {
+  const result = crossCheckWorksheetRegistry({ id: 'X' }, '/tmp/nope-registry.json');
+  assert.equal(result.ok, false);
+  assert.equal(result.skipped, true);
 });

@@ -274,3 +274,26 @@ export function pedalionWorksheetToAssignment(worksheet, overrides = {}) {
     },
   };
 }
+
+export const DEFAULT_WORKSHEET_REGISTRY_PATH = '/home/anthony/Documents/Anthony/pedalion_worksheet_registry.json';
+
+export function loadWorksheetRegistry(registryPath = DEFAULT_WORKSHEET_REGISTRY_PATH) {
+  if (!fs.existsSync(registryPath)) return { ok: false, error: `registry not found: ${registryPath}` };
+  try {
+    const data = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+    const entries = Array.isArray(data) ? data : (Array.isArray(data?.worksheets) ? data.worksheets : []);
+    return { ok: true, path: registryPath, entries, raw: data };
+  } catch (err) {
+    return { ok: false, error: `invalid registry JSON: ${err.message}` };
+  }
+}
+
+export function crossCheckWorksheetRegistry(worksheet, registryPath = DEFAULT_WORKSHEET_REGISTRY_PATH) {
+  const reg = loadWorksheetRegistry(registryPath);
+  if (!reg.ok) return { ok: false, skipped: true, warning: reg.error };
+  const id = worksheet?.id || worksheet?.worksheet_id;
+  if (!id) return { ok: false, skipped: false, error: 'worksheet id missing for registry check' };
+  const match = reg.entries.find((e) => String(e.worksheet_id ?? e.id ?? e.printed_id) === String(id));
+  if (!match) return { ok: false, skipped: false, error: `worksheet_id ${id} not found in registry` };
+  return { ok: true, skipped: false, match };
+}
