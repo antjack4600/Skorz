@@ -256,14 +256,60 @@ function convertPedillionToSkorz(pedalionAssignment) {
 }
 
 /**
+ * Collect form data into an assignment params object.
+ */
+function collectFormData() {
+  const name = (document.getElementById('name')?.value || document.getElementById('assignmentName')?.value || '').trim();
+  const subject = (document.getElementById('subject')?.value || '').trim();
+  const gradeLevel = (document.getElementById('gradeLevel')?.value || '').trim();
+  const totalPointsPossible = Number(document.getElementById('totalPointsPossible')?.value) || 0;
+  const answerKeyTypeValue = (document.getElementById('answerKeyType')?.value || 'text').trim();
+  const answerKeyTextValue = (document.getElementById('answerKeyText')?.value || '').trim();
+
+  // Build points per question from rows; default to 10 x 1 if none.
+  const rows = Array.from(pointsList.querySelectorAll('.question-row'));
+  const pointsPerQuestion = {};
+  const answerKeyBubbles = {};
+  if (rows.length === 0) {
+    const count = Math.max(1, Math.min(50, Math.round(totalPointsPossible) || 10));
+    const per = totalPointsPossible > 0 ? (totalPointsPossible / count) : 1;
+    for (let i = 1; i <= count; i++) {
+      pointsPerQuestion[`q${i}`] = per;
+    }
+  } else {
+    rows.forEach((row, idx) => {
+      const qid = `q${idx + 1}`;
+      const pointsInput = row.querySelector('input[type="number"]');
+      pointsPerQuestion[qid] = Number(pointsInput?.value) || 0;
+      const bubbleSelect = row.querySelector('select');
+      if (bubbleSelect && bubbleSelect.value && /^[A-E]$/.test(bubbleSelect.value)) {
+        answerKeyBubbles[qid] = bubbleSelect.value;
+      }
+    });
+  }
+
+  return {
+    name,
+    subject,
+    gradeLevel,
+    totalPointsPossible,
+    pointsPerQuestion,
+    answerKeyType: answerKeyTypeValue,
+    answerKeyPath: '',
+    answerKeyText: answerKeyTextValue,
+    answerKeyBubbles,
+    // Pedalion paired worksheet metadata (auto-filled when PDF+JSON pair loaded)
+    pdfFilename: form.dataset.pdfFilename || '',
+    jsonFilename: form.dataset.jsonFilename || '',
+  };
+}
+
+/**
  * Handle form submission.
  */
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   messageEl.textContent = '';
-
-  // Check if worksheet ID lookup was done and points were adjusted
-  const totalPointsPossible = Number(formData.get('totalPointsPossible')) || 10;
 
   const params = collectFormData();
   const file = answerKeyFile.files?.[0];
@@ -278,6 +324,11 @@ form.addEventListener('submit', async (event) => {
   }
 
   const assignment = createAssignment(params);
+  // Preserve Pedalion worksheet link if loaded
+  if (form.dataset.pedalionWorksheetId) {
+    assignment.worksheetId = form.dataset.pedalionWorksheetId;
+  }
+
   if (file) {
     try {
       await saveLocalBlob('answer-key', assignment.id, file);
@@ -296,57 +347,11 @@ form.addEventListener('submit', async (event) => {
   }
 
   showMessage(`Assignment "${assignment.name}" created. Next: capture student work.`, 'success');
-
-// PASMS Integration — optional grade upload after teacher confirmation
-if (confirm(
-  'Would you like to upload this grade to the Pacific Atlantic School Management System (PASMS)?\\n\\n'
-  + '• This will create a grade record linked to the student.\\n'
-  + '• Subject: ' + (assignment.subject || 'english') + '\\n'
-  + '• Score: ' + (assignment.pointsEarned ? `${assignment.pointsEarned}/${assignment.totalPointsPossible}` : '—') + ' points\\n'
-  + '• Period: ' + schoolSemesterConfig.currentSemester + ' — ' + schoolSemesterConfig.currentGradingPeriod + '\\n\\n'
-  + 'Click OK to upload grade to PASMS, or Cancel to skip and only save locally.'
-)) {
-  // Build grade document for PASMS
-  const scorePercent = (assignment.pointsEarned / assignment.totalPointsPossible) * 100;
-  const gradeFromP = typeof gradeFromPercent !== "undefined"
-    ? gradeFromPercent(Math.round(scorePercent * 100) / 100)
-    : { letter: "B", passed: true, level: "B" };
-  
-  const gradeDoc = {
-    student_id: assignment.name || "student-unknown",
-    subject_id: assignment.subject || "english",
-    score_percent: Number(scorePercent.toFixed(2)),
-    letter: gradeFromP.letter,
-    passed: gradeFromP.passed,
-    level: gradeFromP.level,
-    term: schoolSemesterConfig.currentSemester || "Fall 2026",
-    grading_period: schoolSemesterConfig.currentGradingPeriod || "Midterm",
-    graded_by: "teacher-import",
-    graded_at: new Date().toISOString(),
-    worksheet_id: assignment.worksheetId || " ",
-    points_earned: assignment.pointsEarned || 0,
-    total_points: assignment.totalPointsPossible
-  };
-  
-  // TODO: Uncomment and configure when PASMS API endpoint is available
-  // await saveGradeToPASMS(gradeDoc);
-  
-  showMessage("Grade would be uploaded to PASMS (see console for details).", "info");
-  // Uncomment to actually send to PASMS:
-  // const response = await fetch("https://api.pacificatlanticsms.com/v1/grades", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(gradeDoc)
-  };
-  // if (response.ok) {
-  //   showMessage("Grade uploaded to PASMS successfully!", "success");
-  // } else {
-  //   showMessage("Failed to upload grade to PASMS.", "error");
-  // }
-}
   form.reset();
   pointsList.innerHTML = '';
-  questionCount = 0;
+  form.dataset.pdfFilename = '';
+  form.dataset.jsonFilename = '';
+  form.dataset.pedalionWorksheetId = '';
   updateAnswerKeyRequirements();
 });
 
@@ -355,7 +360,7 @@ if (confirm(
  * This function reads a Pedillion assignment JSON file and converts it
  * to Skorz format, populating the form fields.
  */
-function importPedillionAssignment() {
+async function importPedillionAssignment() {
   const file = pedalionFileInput.files?.[0];
   if (!file) {
     showMessage('Please select a Pedillion assignment JSON file first.', 'error');
