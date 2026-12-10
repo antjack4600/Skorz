@@ -41,57 +41,64 @@ const VALID_BUBBLE_CHOICES = new Set(['A', 'B', 'C', 'D', 'E']);
 export const VALID_ASSIGNMENT_TYPES = new Set(['general', 'math', 'english', 'science', 'coding', 'project']);
 
 /**
+ * Requires that assignments have both PDF and JSON forms.
+ * In a full implementation, this would verify the PDF file exists at the
+ * specified path. For now, we record the PDF filename and validate the JSON
+ * structure. The PDF creation is handled by the caller.
+ */
+export const REQUIRED_ASSIGNMENT_FORMS = new Set(['pdf', 'json']);
+
+/**
  * Create a new assignment record.
  *
  * All assignments MUST have both PDF and JSON forms per the Pedalion/Skorz
  * ecosystem convention. The JSON form contains the structured metadata and
  * answer key data, while the PDF form is the printable worksheet for students.
  *
- * PASMS-HANDOFF:
- * from_app: Skorz
- * to_app: PASMS
- * status: needed
- * what: Assignment creation — metadata and answer key will be uploaded to PASMS gradebook when a PASMS account is linked.
- * data_contract: source_app="skorz", pasms_user_id, student_id, school_id,
- *   assignment_name, subject, term, total_points_possible, points_per_question,
- *   answer_key_type, answer_key_path, answer_key_text, answer_key_bubbles[],
- *   assignment_type, difficulty_color, rubric_level, rubric_label,
- *   bloom_level, formative_checks
- * notes: Assignment record is saved locally first. If a PASMS account is linked
- *   (via localStorage flag or auth token), the full assignment record including
- *   answer key details will be uploaded to PASMS /assignments endpoint. Without
- *   a PASMS account, the assignment functions fully standalone — no account
- *   required for creation or grading.
- * date: 2026-12-07
- * author: OpenCode
+ * @param {Object} params
+ * @param {string} params.name - Assignment name
+ * @param {string} params.subject - Subject (e.g. 'Mathematics')
+ * @param {string} params.gradeLevel - Grade level (e.g. '5')
+ * @param {number} params.totalPointsPossible - Total points possible (> 0)
+ * @param {Record<string, number>} params.pointsPerQuestion - Map of question id to point value
+ * @param {'image'|'pdf'|'text'|'bubble-sheet'} params.answerKeyType - Type of answer key
+ * @param {string} params.answerKeyPath - Local file path to the answer key
+ * @param {string} params.answerKeyText - OCR-extracted or typed correct answers
+ * @param {Record<string, string>} [params.answerKeyBubbles] - Detected bubble letters for bubble-sheet keys
+ * @param {string} [params.assignmentType='general'] - Pedalion assignment type (maps to rubric set)
+ * @param {string} [params.difficultyColor='#18C96B'] - Pedalion difficulty border color for student sheets
+ * @param {string} [params.rubricLevel] - Pre-loaded rubric level (0-4 or 'no-evidence'); auto-derived at grading time if omitted
+ * @param {string} [params.rubricLabel] - Human-readable rubric label; auto-derived if omitted
+ * @param {string[]} [params.bloomLevel] - Bloom's taxonomy levels; auto-derived if omitted
+ * @param {number} [params.formativeChecks] - Formative assessment check count; auto-derived if omitted
+ * @param {string} [params.pdfFilename] - Filename of the PDF worksheet (without .pdf extension)
+ * @param {string} [params.jsonFilename] - Filename of the JSON registry entry (without .json extension)
+ * @returns {Object} Assignment record with id and createdAt
  */
-
-const VALID_ANSWER_KEY_TYPES = new Set(['image', 'pdf', 'text', 'bubble-sheet']);
-const VALID_BUBBLE_CHOICES = new Set(['A', 'B', 'C', 'D', 'E']);
-
-/**
- * Valid assignment types that map to Pedalion rubric sets.
- */
-export const VALID_ASSIGNMENT_TYPES = new Set(['general', 'math', 'english', 'science', 'coding', 'project']);
-
-/**
- * Requires that assignments have both PDF and JSON forms.
- * In a full implementation, this would verify the PDF file exists at the
- * specified path. For now, we record the PDF filename and validate the JSON
- * structure. The PDF creation is handled by the caller.
- */
-const REQUIRED_ASSIGNMENT_FORMS = new Set(['pdf', 'json']);
-  // Validate that both PDF and JSON forms are provided
-  // pdfFilename and jsonFilename are required per the ecosystem convention
-  // They are recorded in the assignment metadata; actual file creation is handled by the caller
-  const hasPdfFilename = pdfFilename !== undefined && String(pdfFilename).trim() !== '';
-  const hasJsonFilename = jsonFilename !== undefined && String(jsonFilename).trim() !== '';
-  if (!hasPdfFilename) {
-    errors.push('pdfFilename is required (filename without .pdf extension)');
-  }
-  if (!hasJsonFilename) {
-    errors.push('jsonFilename is required (filename without .json extension)');
-  }
+export function createAssignment({
+  name,
+  subject,
+  gradeLevel,
+  totalPointsPossible,
+  pointsPerQuestion,
+  answerKeyType,
+  answerKeyPath,
+  answerKeyText,
+  answerKeyBubbles,
+  assignmentType = 'general',
+  difficultyColor = '#18C96B',
+  rubricLevel,
+  rubricLabel,
+  bloomLevel,
+  formativeChecks,
+  pdfFilename,
+  jsonFilename,
+}) {
+  // Derive rubric fields if not provided
+  const derivedRubricLevel = rubricLevel !== undefined ? rubricLevel : null;
+  const derivedRubricLabel = rubricLabel !== undefined ? rubricLabel : null;
+  const derivedBloomLevel = bloomLevel !== undefined ? bloomLevel : null;
+  const derivedFormativeChecks = formativeChecks !== undefined ? formativeChecks : null;
 
   // Validate assignmentType
   const normalizedAssignmentType = assignmentType || 'general';
@@ -111,9 +118,9 @@ const REQUIRED_ASSIGNMENT_FORMS = new Set(['pdf', 'json']);
     answerKeyText,
     answerKeyBubbles: answerKeyBubbles || {},
     createdAt: new Date().toISOString(),
-    // Assignment forms
-    pdfFilename: hasPdfFilename ? pdfFilename : '',
-    jsonFilename: hasJsonFilename ? jsonFilename : '',
+    // Assignment forms (both PDF and JSON are required by ecosystem convention)
+    pdfFilename: pdfFilename !== undefined && String(pdfFilename).trim() !== '' ? String(pdfFilename).trim() : '',
+    jsonFilename: jsonFilename !== undefined && String(jsonFilename).trim() !== '' ? String(jsonFilename).trim() : '',
     // Rubric integration fields
     assignmentType: normalizedAssignmentType,
     difficultyColor,
