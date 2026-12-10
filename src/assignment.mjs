@@ -220,14 +220,14 @@ export function validateAssignment(a) {
     errors.push('bloomLevel must be an array of strings');
   }
 
-  // Validate pdfFilename if present (non-empty string)
-  if (a.pdfFilename !== undefined && a.pdfFilename !== '' && typeof a.pdfFilename !== 'string') {
-    errors.push('pdfFilename must be a string or empty/undefined');
+  // Enforce PDF+JSON rule for worksheets/assignments (ecosystem convention)
+  const hasPdf = typeof a.pdfFilename === 'string' && a.pdfFilename.trim() !== '';
+  const hasJson = typeof a.jsonFilename === 'string' && a.jsonFilename.trim() !== '';
+  if (!hasPdf) {
+    errors.push('pdfFilename is required (worksheet must have a PDF form)');
   }
-
-  // Validate jsonFilename if present (non-empty string)
-  if (a.jsonFilename !== undefined && a.jsonFilename !== '' && typeof a.jsonFilename !== 'string') {
-    errors.push('jsonFilename must be a string or empty/undefined');
+  if (!hasJson) {
+    errors.push('jsonFilename is required (worksheet must have a JSON form)');
   }
 
   // Validate formativeChecks if present (non-negative finite number); null means auto-derived later

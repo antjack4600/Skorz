@@ -288,6 +288,17 @@ function collectFormData() {
     });
   }
 
+  // Paired worksheet filenames (required). Prefer loaded pair; fall back to selected file basename.
+  let pdfFilename = (form.dataset.pdfFilename || '').trim();
+  let jsonFilename = (form.dataset.jsonFilename || '').trim();
+  const selectedFile = answerKeyFile?.files?.[0];
+  if (selectedFile?.name) {
+    const base = selectedFile.name.replace(/\.[^.]+$/, '').trim();
+    if (!pdfFilename && selectedFile.name.toLowerCase().endsWith('.pdf')) pdfFilename = base;
+    if (!pdfFilename) pdfFilename = base;
+    if (!jsonFilename) jsonFilename = base;
+  }
+
   return {
     name,
     subject,
@@ -299,8 +310,8 @@ function collectFormData() {
     answerKeyText: answerKeyTextValue,
     answerKeyBubbles,
     // Pedalion paired worksheet metadata (auto-filled when PDF+JSON pair loaded)
-    pdfFilename: form.dataset.pdfFilename || '',
-    jsonFilename: form.dataset.jsonFilename || '',
+    pdfFilename,
+    jsonFilename,
   };
 }
 
