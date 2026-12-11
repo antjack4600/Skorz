@@ -2,6 +2,8 @@
 
 ## 0) Quick pickup summary
 
+**Ecosystem hierarchy (owner-confirmed, 2026-12-11):** 1) **PASMS** (Pacific Atlantic School Management System) = main app/focus point. 2) **Pedalion**. 3) **Skorz** (this app). 4) **Class Glasses**. Skorz is a standalone component of PASMS: it must remain functional as a standalone product, but must integrate with PASMS/Pedalion/Class Glasses and **reference PASMS when making any changes** (worksheet IDs, grade/answer-key contracts, scan/review flows, analytics). PASMS owns system-of-record contracts.
+
 - **App name:** **Skorz**
 - **Repo:** `/home/anthony/Desktop/Skorz` (git repo, clean at handoff time)
 - **GitHub:** `https://github.com/antjack4600/Skorz` (`main`)
@@ -15,7 +17,9 @@
 
 ## 1) What Skorz is for
 
-Skorz is a **standalone teacher/parent grading app**. A teacher creates an assignment (name, subject, grade level, total points possible, points per question, answer key), captures student work with a phone/laptop camera (photo or video), Skorz proposes a score and per-question correctness/comments, the **teacher reviews and confirms before any files are written**, and Skorz produces:
+**Ecosystem hierarchy (authoritative, 2026-12-11): PASMS → Pedalion → Skorz → Class Glasses.** PASMS is the MAIN app and system of record. Pedalion is #2. Skorz is #3 (this app) — a standalone component of PASMS. Class Glasses is #4. All non-PASMS apps must reference PASMS when making any changes; all four apps must integrate with each other but remain functional as standalone products.
+
+Skorz is a **standalone teacher/parent grading app** (component of PASMS). A teacher creates an assignment (name, subject, grade level, total points possible, points per question, answer key), captures student work with a phone/laptop camera (photo or video), Skorz proposes a score and per-question correctness/comments, the **teacher reviews and confirms before any files are written**, and Skorz produces:
 
 - **Excel-compatible `.xlsx` grade spreadsheet** (Excel/Google Sheets/LibreOffice)
 - **`.txt` incorrect-answers report**
