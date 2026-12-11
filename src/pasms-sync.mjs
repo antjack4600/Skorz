@@ -9,7 +9,7 @@
  * status: in-progress
  * what: Confirmed scan grades upload to external_grade_records; incorrect-question feedback uploads to external_student_notes.
  * data_contract: source_app="skorz", external_ref_id, pasms_user_id, student_id?, school_id?, student_name, class_name?, subject, term, assessment_name, points_scored, points_possible, percent, recorded_at, updated_at, synced_at; note: note_type, message, related_assessment_ref.
- * notes: Teacher confirmation required before upload. No AI-to-AI comms.
+ * notes: Hierarchy PASMS→Pedalion→Skorz→Class Glasses. PASMS is main/system of record; Skorz is #3 standalone component of PASMS. Reference PASMS when making changes. Teacher confirmation required before upload. No AI-to-AI comms.
  */
 
 export function outboxDocId(item) {
