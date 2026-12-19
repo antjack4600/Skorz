@@ -31,11 +31,20 @@
 
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 
-const EXPORT_DIR = join(process.cwd(), 'exports');
+function resolveExportDir() {
+  if (process.env.SKORZ_EXPORT_DIR) return process.env.SKORZ_EXPORT_DIR;
+  const home = process.env.HOME || homedir() || process.cwd();
+  return join(home, 'Documents', 'Skorz', 'exports');
+}
 
-if (!existsSync(EXPORT_DIR)) {
-  mkdirSync(EXPORT_DIR, { recursive: true });
+const EXPORT_DIR = resolveExportDir();
+
+function ensureExportDir() {
+  if (!existsSync(EXPORT_DIR)) {
+    mkdirSync(EXPORT_DIR, { recursive: true });
+  }
 }
 
 const NOT_CONFIGURED_MSG =
@@ -110,34 +119,47 @@ export async function exportToSms(files) {
  * @returns {Promise<{ok: boolean, message: string, savedLocally: boolean, pasmsUserId?: string}>}
  */
 export async function uploadToPASMS(gradeData, feedbackData) {
-  // Check if a PASMS account is linked.
-  // In production this would check auth tokens, server session, or localStorage flag.
-  // For now we use a simple localStorage sentinel; replace with real check.
-  const pasmsLinked = localStorage.getItem('skorz_pasms_account_linked') === 'true';
+  // Local-only by design: Skorz has no server-side auth. A "linked" PASMS
+  // account means the teacher connected PASMS on this device (link stored in
+  // localStorage by web/pasms-sync.js). We never claim an upload happened
+  // unless a real upload path exists.
+  let link = null;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem('skorz.pasmsLink');
+      link = raw ? JSON.parse(raw) : null;
+      // Back-compat: accept legacy sentinel only if it is paired with a user id.
+      if (!link && localStorage.getItem('skorz_pasms_account_linked') === 'true') {
+        link = { userId: localStorage.getItem('pasms_user_id') || 'unknown-user', legacy: true };
+      }
+    }
+  } catch {
+    link = null;
+  }
+  const pasmsLinked = Boolean(link && link.userId);
 
   if (pasmsLinked) {
     // Construct the PASMS grade document per the data contract
     const pasmsGradeDoc = {
       source_app: 'skorz',
-      pasms_user_id: localStorage.getItem('pasms_user_id') || 'unknown-student',
-      student_id: localStorage.getItem('skorz_selected_student') || 'unknown-student',
-      school_id: localStorage.getItem('skorz_school_id') || '',
+      pasms_user_id: link.userId || 'unknown-student',
+      student_id: (typeof localStorage !== 'undefined' && localStorage.getItem('skorz_selected_student')) || gradeData.studentId || 'unknown-student',
+      school_id: link.schoolId || (typeof localStorage !== 'undefined' && localStorage.getItem('skorz_school_id')) || '',
       assignment_name: gradeData.assignmentName || 'Unnamed Assignment',
       subject: gradeData.subject || 'english',
-      term: localStorage.getItem('skorz_current_term') || 'Fall 2026',
+      term: gradeData.term || (typeof localStorage !== 'undefined' && localStorage.getItem('skorz_current_term')) || 'Fall 2026',
       score_percent: gradeData.scorePercent,
       letter: gradeData.letter || 'F',
       passed: gradeData.passed !== undefined ? gradeData.passed : gradeData.scorePercent >= 70,
-      term: gradeData.term || localStorage.getItem('skorz_current_term') || 'Fall 2026',
-      graded_by: 'teacher-import',
+      graded_by: link.userEmail || 'teacher-import',
       graded_at: gradeData.scannedAt || new Date().toISOString(),
-      worksheet_id: localStorage.getItem('skorz_worksheet_id') || '',
+      worksheet_id: (typeof localStorage !== 'undefined' && localStorage.getItem('skorz_worksheet_id')) || '',
       points_earned: gradeData.pointsEarned || 0,
       total_points: gradeData.totalPoints || 10,
       // Rubric integration fields (Pedalion 4-level scale + difficulty)
-      assignment_type: gradeData.assignment_type || localStorage.getItem('skorz_assignment_type') || 'general',
+      assignment_type: gradeData.assignment_type || (typeof localStorage !== 'undefined' && localStorage.getItem('skorz_assignment_type')) || 'general',
       difficulty_color: gradeData.difficulty_color || '#18C96B',
-      rubric_level: gradeData.rubric_level !== undefined ? gradeData.rubric_level : 
+      rubric_level: gradeData.rubric_level !== undefined ? gradeData.rubric_level :
         (gradeData.percent >= 90 ? 4 : gradeData.percent >= 75 ? 3 : gradeData.percent >= 60 ? 2 : gradeData.percent > 0 ? 1 : 0),
       rubric_label: gradeData.rubric_label || (gradeData.percent >= 90 ? 'Exemplary' : gradeData.percent >= 75 ? 'Proficient' : gradeData.percent >= 60 ? 'Developing' : gradeData.percent > 0 ? 'Beginning' : 'No evidence'),
     };
@@ -146,11 +168,11 @@ export async function uploadToPASMS(gradeData, feedbackData) {
     const messageBody = [
       `Score: ${gradeData.scorePercent}% (${gradeData.pointsEarned || 0}/${gradeData.totalPoints || 10})`,
       `Grade: ${gradeData.letter || 'F'}`,
-      ``, // blank line
+      ``,
       `Incorrect questions: ${gradeData.incorrectQuestions?.join(', ') || 'None'}`,
-      ``, // blank line
-      feedbackData.feedbackNote || 'No additional feedback provided.',
-      ``, // blank line
+      ``,
+      (feedbackData && feedbackData.feedbackNote) || 'No additional feedback provided.',
+      ``,
       `Rubric: ${gradeData.rubric_label || '—'} (Level ${gradeData.rubric_level || '—'})`,
       `Bloom's: ${gradeData.bloom_level || '—'}`,
       `Formative checks: ${gradeData.formative_checks || '—'}`,
@@ -160,20 +182,23 @@ export async function uploadToPASMS(gradeData, feedbackData) {
 
     const messageDoc = {
       source_app: 'skorz',
-      to_student_id: localStorage.getItem('pasms_user_id') || 'unknown-student',
-      to_pasms_user_id: localStorage.getItem('pasms_user_id') || 'unknown-student',
+      to_student_id: pasmsGradeDoc.student_id,
+      to_pasms_user_id: pasmsGradeDoc.pasms_user_id,
       subject: `Assignment feedback: ${gradeData.assignmentName || 'Unnamed Assignment'}`,
       body: messageBody,
       created_at: new Date().toISOString(),
     };
 
-    // TODO: In production, send these to the PASMS API endpoints
-    // e.g., await fetch('/api/pasms/grades', { method: 'POST', body: JSON.stringify(gradeDoc) });
-    //       await fetch('/api/pasms/messages', { method: 'POST', body: JSON.stringify(messageDoc) });
+    // No direct PASMS API upload is configured in this build. Save locally as a
+    // pending record (so it can be synced by the PASMS sync flow) and report honestly.
+    ensureExportDir();
+    const pendingName = `pasms_pending_${Date.now()}_grade.json`;
+    const pendingPath = join(EXPORT_DIR, pendingName);
+    writeFileSync(pendingPath, JSON.stringify({ gradeData, feedbackData, pasmsGradeDoc, messageDoc, savedAt: new Date().toISOString(), pasmsLinked: true }, null, 2));
 
     return {
-      ok: true,
-      message: `Grade ${gradeData.letter || 'F'} uploaded to PASMS — ${gradeData.pointsEarned || 0}/${gradeData.totalPoints || 10} points. Feedback note saved to student messages.`,
+      ok: false,
+      message: `PASMS account is linked, but direct upload is not configured in this build. Grade ${gradeData.letter || 'F'} (${gradeData.pointsEarned || 0}/${gradeData.totalPoints || 10}) was saved locally for sync.`,
       savedLocally: true,
       pasmsUserId: pasmsGradeDoc.pasms_user_id,
     };
@@ -188,6 +213,7 @@ export async function uploadToPASMS(gradeData, feedbackData) {
     };
 
     const pendingName = `pasms_pending_${Date.now()}_grade.json`;
+    ensureExportDir();
     const pendingPath = join(EXPORT_DIR, pendingName);
     writeFileSync(pendingPath, JSON.stringify(pendingData, null, 2));
 
@@ -203,6 +229,7 @@ export async function uploadToPASMS(gradeData, feedbackData) {
  * Save files to the local exports folder.
  */
 async function saveFilesLocally(files, destination) {
+  ensureExportDir();
   for (const file of files) {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const destName = `${destination}_${Date.now()}_${safeName}`;

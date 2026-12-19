@@ -5,7 +5,7 @@
  * policies, and handles IPC between the renderer and the local file system.
  */
 
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, session, safeStorage } from 'electron';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ import { writeIncorrectAnswersTxt } from '../src/txt-writer.mjs';
 import { buildMathVisionPrompt, parseVisionResponse } from '../src/ai-vision.mjs';
 import { buildWritingPrompt, parseWritingResponse, isKnownAssignment } from '../src/ai-writing.mjs';
 import { buildOpenMathPrompt, parseOpenMathResponse, isOpenMathAssignment } from '../src/open-math.mjs';
-import { loadPedalionWorksheet, pedalionWorksheetToAssignment } from '../src/worksheet-loader.mjs';
+import { loadPedalionWorksheet, pedalionWorksheetToAssignment, assertPdfPathWithinRoot } from '../src/worksheet-loader.mjs';
 import { createProposal } from '../src/proposal.mjs';
 
 let mainWindow = null;
@@ -197,16 +197,19 @@ let mathVisionClient = null;
 
 async function callAiVision({ prompt, image } = {}) {
   // AI vision provider adapter (Slice 2): cloud call with key from secret store (chmod 600, outside repo).
-  // Secret file: /home/anthony/.config/opencode/skorz-vision.json -> { apiKey, baseUrl?, model? }
+  // Config: SKORZ_VISION_CONFIG or ~/.config/opencode/skorz-vision.json -> { apiKey, baseUrl?, model? }
   const fsMod = await import('node:fs');
+  const osMod = await import('node:os');
   let cfg = null;
   try {
-    cfg = JSON.parse(fsMod.readFileSync('/home/anthony/.config/opencode/skorz-vision.json', 'utf8'));
+    const configPath = process.env.SKORZ_VISION_CONFIG
+      || join(osMod.homedir(), '.config', 'opencode', 'skorz-vision.json');
+    cfg = JSON.parse(fsMod.readFileSync(configPath, 'utf8'));
   } catch {
     cfg = null;
   }
   if (!cfg || !cfg.apiKey) throw new Error('AI vision provider not configured');
-  const baseUrl = String(cfg.baseUrl || 'https://api.groq.com/openai/v1');
+  const baseUrl = String(cfg.baseUrl || process.env.SKORZ_AI_BASE_URL || 'https://api.groq.com/openai/v1');
   const model = String(cfg.model || 'llama-3.2-90b-vision');
   const content = image
     ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: image } }]
@@ -253,12 +256,64 @@ ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => 
   if (!pdfPath || typeof pdfPath !== 'string') {
     throw new Error('pdfPath is required');
   }
+  assertPdfPathWithinRoot(pdfPath);
   const result = loadPedalionWorksheet(pdfPath);
   if (!result.ok) {
     return { ok: false, error: result.error, errors: result.errors || [] };
   }
   const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
   return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
+});
+
+// Secure storage (Electron safeStorage) for PASMS secrets/config.
+// Stores encrypted JSON blobs under the app's userData directory.
+function secureStorePath(name) {
+  const safe = String(name || '').replace(/[^a-zA-Z0-9._-]/g, '_');
+  return join(app.getPath('userData'), `secure-${safe}.bin`);
+}
+
+ipcMain.handle('skorz:secure-set', async (_event, { name, value } = {}) => {
+  if (!name || typeof name !== 'string') throw new Error('name required');
+  const payload = JSON.stringify(value ?? null);
+  const fsMod = await import('node:fs');
+  if (safeStorage.isEncryptionAvailable()) {
+    const enc = safeStorage.encryptString(payload);
+    fsMod.writeFileSync(secureStorePath(name), enc);
+    return { ok: true, encrypted: true };
+  }
+  // Fallback: write plaintext with restrictive perms (still local-only).
+  const p = secureStorePath(name);
+  fsMod.writeFileSync(p, payload, { encoding: 'utf8', mode: 0o600 });
+  return { ok: true, encrypted: false };
+});
+
+ipcMain.handle('skorz:secure-get', async (_event, { name } = {}) => {
+  if (!name || typeof name !== 'string') throw new Error('name required');
+  const fsMod = await import('node:fs');
+  const p = secureStorePath(name);
+  if (!fsMod.existsSync(p)) return { ok: true, value: null };
+  const buf = fsMod.readFileSync(p);
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      const txt = safeStorage.decryptString(buf);
+      return { ok: true, value: JSON.parse(txt) };
+    }
+  } catch {
+    // fall through to plaintext read
+  }
+  try {
+    return { ok: true, value: JSON.parse(buf.toString('utf8')) };
+  } catch {
+    return { ok: true, value: null };
+  }
+});
+
+ipcMain.handle('skorz:secure-delete', async (_event, { name } = {}) => {
+  if (!name || typeof name !== 'string') throw new Error('name required');
+  const fsMod = await import('node:fs');
+  const p = secureStorePath(name);
+  if (fsMod.existsSync(p)) fsMod.unlinkSync(p);
+  return { ok: true };
 });
 
 
@@ -295,17 +350,6 @@ ipcMain.handle('skorz:aiGradeOpenMath', async (event, { assignment, mediaRecord 
   return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });
 
-ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => {
-  if (!pdfPath || typeof pdfPath !== 'string') {
-    throw new Error('pdfPath is required');
-  }
-  const result = loadPedalionWorksheet(pdfPath);
-  if (!result.ok) {
-    return { ok: false, error: result.error, errors: result.errors || [] };
-  }
-  const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
-  return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
-});
 
 
 /**
@@ -346,15 +390,4 @@ ipcMain.handle('skorz:aiGradeWriting', async (event, { assignment, mediaRecord, 
   return { proposal, needsReview: parsed.needsReview, answers: parsed.answers };
 });
 
-ipcMain.handle('skorz:load-worksheet-pair', async (_event, { pdfPath } = {}) => {
-  if (!pdfPath || typeof pdfPath !== 'string') {
-    throw new Error('pdfPath is required');
-  }
-  const result = loadPedalionWorksheet(pdfPath);
-  if (!result.ok) {
-    return { ok: false, error: result.error, errors: result.errors || [] };
-  }
-  const assignmentSeed = pedalionWorksheetToAssignment(result.worksheet);
-  return { ok: true, worksheet: result.worksheet, assignmentSeed, jsonPath: result.jsonPath };
-});
 

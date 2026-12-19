@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Skorz — Privacy & Local Data</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self';">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92"></div>
+      <p>Privacy &amp; local data</p>
+      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html">Assignment</a><a href="capture.html">Capture work</a><a href="review.html">Review</a></nav>
+      <div class="lang-color-btns">
+        <button class="lang-btn" aria-label="Change language" title="Language"></button>
+        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <form>
+      <fieldset>
+        <legend>Privacy (local-first app)</legend>
+        <p>Skorz is a local-first grading tool. It does not include analytics, advertising, tracking pixels, or third-party marketing scripts. No cookie/consent banner is shown because no non-essential tracking cookies or scripts are used.</p>
+        <p><strong>Data stored on this device:</strong> assignments, captured work metadata/blobs, grading results, exports, and optional PASMS connection settings you enter. PASMS password is used for sign-in and is not stored by Skorz.</p>
+        <p><strong>Network use:</strong> no network calls are required for normal local grading. If you choose to connect PASMS, Skorz loads Firebase libraries from Google (gstatic) and communicates with Firebase/PASMS services you configure. Optional AI grading (Electron build) calls the configured AI endpoint only when you run it.</p>
+        <p><strong>Children's data:</strong> Skorz is intended for teachers/schools. Do not use it to collect personal information from children through a public online service without the required school/parental permissions and policies. This local app does not run behavioral tracking.</p>
+        <p><strong>Deletion:</strong> you can delete local Skorz data by removing local app data/exports on this device (and any PASMS records through PASMS). For privacy questions, contact your school administrator or the app distributor.</p>
+      </fieldset>
+    </form>
+    <p><a class="secondary-action" href="terms.html">Terms of use</a></p>
+  </main>
+  <script src="ui-shell.js" defer></script>
+</body>
+</html>

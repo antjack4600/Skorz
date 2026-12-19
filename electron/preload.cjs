@@ -42,4 +42,9 @@ contextBridge.exposeInMainWorld('skorzApi', {
    * @returns {Promise<{ok: boolean, worksheet?: object, assignmentSeed?: object, jsonPath?: string, error?: string}>}
    */
   loadWorksheetPair: (params) => ipcRenderer.invoke('skorz:load-worksheet-pair', params),
+
+  // Secure storage (Electron safeStorage) for PASMS secrets.
+  secureGet: (params) => ipcRenderer.invoke('skorz:secure-get', params),
+  secureSet: (params) => ipcRenderer.invoke('skorz:secure-set', params),
+  secureDelete: (params) => ipcRenderer.invoke('skorz:secure-delete', params),
 });

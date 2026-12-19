@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Skorz — Capture Student Work</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,10 +17,10 @@
         <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
       </div>
       <p>Capture student work</p>
-      <nav aria-label="Main navigation"><a href="assignment-form.html">Assignment</a><a href="capture.html" aria-current="page">Capture work</a><a href="review.html">Review</a></nav>
+      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html">Assignment</a><a href="capture.html" aria-current="page">Capture work</a><a href="review.html">Review</a></nav>
       <div class="lang-color-btns">
         <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors"></button>
+        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
       </div>
     </div>
   </header>
@@ -46,7 +48,7 @@
           <input type="checkbox" id="scantronMode" name="scantronMode">
           Scantron mode (bubble sheet)
         </label>
-        <p id="scantronHint" style="display:none; font-size:0.9rem; color:#666;">
+        <p id="scantronHint" class="field-hint" hidden>
           Photograph a flat, well-lit bubble sheet so bubbles are clearly detectable.
         </p>
 
@@ -65,36 +67,17 @@
 
     <div id="preview" style="display:none; margin-top:1rem;"></div>
     <div id="message" role="status" aria-live="polite"></div>
+    <footer class="app-footer" aria-label="Legal and privacy">
+      <a href="privacy.html">Privacy &amp; local data</a>
+      <span class="meta-sep" aria-hidden="true">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="meta-sep" aria-hidden="true">|</span>
+      <span class="muted-note">Local-first. No tracking.</span>
+    </footer>
   </main>
 
   <script src="capture.js" type="module"></script>
-  <script>
-  // Language & Color button handlers
-  document.addEventListener('DOMContentLoaded', () => {
-    const langBtn = document.querySelector('.lang-btn');
-    const colorBtn = document.querySelector('.color-btn');
+  <script src="ui-shell.js" defer></script>
 
-    // Language button — change page language/characters
-    if (langBtn) {
-      langBtn.addEventListener('click', () => {
-        // Toggle lang attribute between en and a target language
-        const html = document.documentElement;
-        const currentLang = html.getAttribute('lang');
-        const newLang = currentLang === 'en' ? 'my' : 'en';
-        html.setAttribute('lang', newLang);
-        langBtn.setAttribute('aria-label', newLang === 'en' ? 'Change to Burmese' : 'Change to English');
-        showMessage(`Language changed to ${newLang.toUpperCase()}`);
-      });
-    }
-
-    // Color button — change character colors/appearance
-    if (colorBtn) {
-      colorBtn.addEventListener('click', () => {
-        document.body.classList.toggle('color-mode');
-        showMessage('Color mode ' + (document.body.classList.contains('color-mode') ? 'enabled' : 'disabled'));
-      });
-    }
-  });
-  </script>
 </body>
 </html>

@@ -34,6 +34,11 @@ function showMessage(text, type = 'info') {
   setTimeout(() => { messageEl.textContent = ''; }, 5000);
 }
 
+// Expose showMessage to inline page scripts (the HTML has inline handlers
+// that call showMessage without importing this module).
+window.showMessage = showMessage;
+
+
 /**
  * Load saved assignments into the assignment select.
  */

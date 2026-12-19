@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Skorz — Print Response Sheet</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self';">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="scantron-sheet.css">
 </head>
 <body class="scantron-print-body">
-  <main>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <main id="main" tabindex="-1">
     <div class="print-controls">
       <p id="sheetMessage" role="status" aria-live="polite">Preparing response sheet…</p>
       <button id="printSheet" type="button" hidden>Print response sheet</button>

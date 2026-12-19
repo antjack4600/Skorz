@@ -8,14 +8,14 @@
 
 import { getDrafts, saveDraft } from '../src/draft-store.mjs';
 import { getMediaRecord } from '../src/media-store.mjs';
-import { gradeFromRaw } from '../src/grading.mjs';
+import { gradeFromRaw, gradeWithRubric } from '../src/grading.mjs';
 import { getLocalBlob } from '../src/blob-store.mjs';
 import { createProposal } from '../src/proposal.mjs';
 import { isKnownAssignment } from '../src/ai-writing.mjs';
 import { isOpenMathAssignment } from '../src/open-math.mjs';
 import { readBubbleSheetMedia } from './scantron-reader.mjs';
 import { mapScantronReadingToQuestion } from '../src/scantron-review.mjs';
-import { getPasmsLink, savePasmsLink, getOutbox, connectPasms, disconnectPasms, syncPending, enqueueAndSyncConfirmedResult } from './pasms-sync.js';
+import { getPasmsLink, savePasmsLink, hydratePasmsLinkSecure, getOutbox, connectPasms, disconnectPasms, syncPending, enqueueAndSyncConfirmedResult } from './pasms-sync.js';
 
 const form = document.getElementById('reviewForm');
 const loading = document.getElementById('loading');
@@ -54,6 +54,11 @@ function showMessage(text, type = 'info') {
   messageEl.className = `message ${type}`;
   setTimeout(() => { messageEl.textContent = ''; }, 5000);
 }
+
+// Expose showMessage to inline page scripts (the HTML has inline handlers
+// that call showMessage without importing this module).
+window.showMessage = showMessage;
+
 
 /**
  * Render the per-question breakdown inputs.
@@ -289,32 +294,45 @@ function updateScoreDisplay() {
     renderIncorrectNotes(ids, formData);
     return;
   }
-  const graded = gradeFromRaw(pointsEarned, pointsPossible || 1);
-  reviewPercent.textContent = graded.percent;
-  reviewLetter.textContent = graded.letter;
-  reviewPassed.textContent = graded.passed ? 'Yes' : 'No';
+  // Derive the full grading result (percent/letter/pass plus Pedalion rubric
+  // integration: rubric_level, rubric_label, bloom_level, formative_checks).
+  const totalPossible = pointsPossible || 1;
+  const result = gradeWithRubric({
+    pointsEarned,
+    totalPointsPossible: totalPossible,
+    assignmentType: currentAssignment && currentAssignment.assignmentType ? currentAssignment.assignmentType : 'general',
+    difficultyColor: currentAssignment && currentAssignment.difficultyColor ? currentAssignment.difficultyColor : '#18C96B',
+    bloomLevelOverride: Array.isArray(currentAssignment && currentAssignment.bloomLevel) ? currentAssignment.bloomLevel : undefined,
+    formativeChecksOverride: currentAssignment && currentAssignment.formativeChecks !== undefined && currentAssignment.formativeChecks !== null ? currentAssignment.formativeChecks : undefined,
+  });
+  reviewPercent.textContent = result.percent;
+  reviewLetter.textContent = result.letter;
+  reviewPassed.textContent = result.passed ? 'Yes' : 'No';
 
   // Color the letter
-  reviewLetter.style.color = graded.passed ? '#2e7d32' : '#c62828';
+  reviewLetter.style.color = result.passed ? 'var(--success)' : 'var(--danger)';
 
   // Display rubric feedback (Pedalion 4-level scale)
   const rubricLevelEl = document.getElementById('reviewRubricLevel');
   const rubricLabelEl = document.getElementById('reviewRubricLabel');
   if (rubricLevelEl) {
     rubricLevelEl.textContent = result.rubric_level !== undefined ? String(result.rubric_level) : '';
+  }
+  if (rubricLabelEl) {
     rubricLabelEl.textContent = result.rubric_label || '';
   }
 
   // Display Bloom's taxonomy levels
   const bloomEl = document.getElementById('reviewBloomLevel');
   if (bloomEl) {
+    const bloomLevelStr = Array.isArray(result.bloom_level) ? result.bloom_level.join(' > ') : '';
     bloomEl.textContent = bloomLevelStr || '—';
   }
 
   // Display formative checks count
   const formativeEl = document.getElementById('reviewFormativeChecks');
   if (formativeEl) {
-    formativeEl.textContent = formativeChecks || '—';
+    formativeEl.textContent = result.formative_checks !== undefined && result.formative_checks !== null ? String(result.formative_checks) : '—';
   }
 
   // Update incorrect notes preview
@@ -354,25 +372,25 @@ function renderIncorrectNotes(questionIds, formData) {
     note.textContent = 'Choose Correct or Incorrect for every question after reviewing the work.';
     incorrectNotesEl.appendChild(note);
   } else if (!hasIncorrect) {
-    incorrectNotesEl.innerHTML = '<p style="color:#2e7d32;">No incorrect answers — perfect score!</p>';
+    incorrectNotesEl.innerHTML = '<p class="all-correct-note">No incorrect answers — perfect score!</p>';
   }
 }
 
 /**
  * Load assignment and media record from session storage.
  */
-function refreshPasmsStatus() {
+async function refreshPasmsStatus() {
   const el = document.getElementById('pasmsStatus');
   if (!el) return;
-  const link = getPasmsLink();
-  const outbox = getOutbox();
+  const link = await getPasmsLink();
+  const outbox = await getOutbox();
   const pending = outbox.filter(i => i.status !== 'synced').length;
   const linked = Boolean(link.enabled && link.pasms_user_id);
   el.textContent = `${linked ? 'Linked' : 'Not linked'}${link.pasms_email ? ` (${link.pasms_email})` : ''} · pending ${pending}${link.lastError ? ` · error: ${link.lastError}` : ''}`;
 }
 
-function initPasmsPanel() {
-  const link = getPasmsLink();
+async function initPasmsPanel() {
+  const link = await getPasmsLink();
   const set = (id, val) => { const el = document.getElementById(id); if (el && val != null && el.value === '') el.value = val; };
   set('pasmsApiKey', link.apiKey || '');
   set('pasmsAuthDomain', link.authDomain || '');
@@ -381,12 +399,13 @@ function initPasmsPanel() {
   set('pasmsStudentId', link.student_id || '');
   set('pasmsSchoolId', link.school_id || '');
   set('pasmsTerm', link.term || '');
-  refreshPasmsStatus();
+  await refreshPasmsStatus();
 
-  document.getElementById('pasmsSaveBtn')?.addEventListener('click', () => {
+  document.getElementById('pasmsSaveBtn')?.addEventListener('click', async () => {
+    const current = await getPasmsLink();
     const next = {
-      ...getPasmsLink(),
-      enabled: getPasmsLink().enabled || false,
+      ...current,
+      enabled: current.enabled || false,
       apiKey: document.getElementById('pasmsApiKey').value.trim(),
       authDomain: document.getElementById('pasmsAuthDomain').value.trim(),
       projectId: document.getElementById('pasmsProjectId').value.trim(),
@@ -394,15 +413,16 @@ function initPasmsPanel() {
       school_id: document.getElementById('pasmsSchoolId').value.trim() || null,
       term: document.getElementById('pasmsTerm').value.trim() || null
     };
-    savePasmsLink(next);
-    refreshPasmsStatus();
+    await savePasmsLink(next);
+    await refreshPasmsStatus();
     showMessage('PASMS settings saved locally.', 'info');
   });
 
   document.getElementById('pasmsConnectBtn')?.addEventListener('click', async () => {
     try {
+      const current = await getPasmsLink();
       const next = {
-        ...getPasmsLink(),
+        ...current,
         apiKey: document.getElementById('pasmsApiKey').value.trim(),
         authDomain: document.getElementById('pasmsAuthDomain').value.trim(),
         projectId: document.getElementById('pasmsProjectId').value.trim(),
@@ -414,11 +434,11 @@ function initPasmsPanel() {
       const password = document.getElementById('pasmsPassword').value;
       await connectPasms(next, email, password);
       const pw = document.getElementById('pasmsPassword'); if (pw) pw.value = '';
-      refreshPasmsStatus();
+      await refreshPasmsStatus();
       showMessage('PASMS account connected.', 'success');
     } catch (err) {
       showMessage(`PASMS connect failed: ${err.message}`, 'error');
-      refreshPasmsStatus();
+      await refreshPasmsStatus();
     }
   });
 
@@ -430,7 +450,7 @@ function initPasmsPanel() {
 
   document.getElementById('pasmsSyncNowBtn')?.addEventListener('click', async () => {
     try {
-      const res = await syncPending(getPasmsLink());
+      const res = await syncPending(await getPasmsLink());
       refreshPasmsStatus();
       if (res.skipped) showMessage('PASMS sync skipped (not connected or not signed in).', 'info');
       else showMessage(`PASMS sync: ${res.syncedIds.length} synced, ${res.failed.length} failed.`, res.failed.length ? 'error' : 'success');
@@ -442,6 +462,9 @@ function initPasmsPanel() {
 }
 
 async function load() {
+  loading.style.display = 'block';
+  // Prefer Electron safeStorage for PASMS secrets when available.
+  try { await hydratePasmsLinkSecure(); } catch { /* localStorage fallback */ }
   const assignmentId = sessionStorage.getItem('skorz_current_assignment_id');
   const mediaId = sessionStorage.getItem('skorz_current_media_id');
 
@@ -730,6 +753,21 @@ if (aiOpenMathGradeBtn) {
 /**
  * Handle confirm — save confirmed result.
  */
+// "Edit question points" button: focus the first per-question points input.
+const editScoreBtn = document.getElementById('editScoreBtn');
+if (editScoreBtn) {
+  editScoreBtn.addEventListener('click', () => {
+    const first = questionBreakdown.querySelector('input[type="number"], select, textarea, input');
+    if (first) {
+      first.focus();
+      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      showMessage('Edit the per-question points below. The total updates automatically.', 'info');
+    } else {
+      showMessage('No question breakdown is available yet.', 'info');
+    }
+  });
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   messageEl.textContent = '';
@@ -802,7 +840,7 @@ form.addEventListener('submit', async (event) => {
   const graded = gradeFromRaw(pointsEarned, pointsPossible);
 
   const confirmedResult = {
-    id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
+    id: ((typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))),
     type: 'grading_result',
     assignmentId: currentAssignment.id,
     mediaRecordId: currentMedia ? currentMedia.id : null,
@@ -872,7 +910,7 @@ form.addEventListener('submit', async (event) => {
     } else {
       console.log('PASMS not linked; grade queued locally only.');
     }
-    refreshPasmsStatus();
+    await refreshPasmsStatus();
   } catch (err) {
     console.error('PASMS sync error:', err);
     showMessage(`Grade saved locally. PASMS sync error: ${err.message}`, 'info');
@@ -892,8 +930,8 @@ function showExportOptions() {
   const exportDiv = document.createElement('div');
   exportDiv.style.marginTop = '1.5rem';
   exportDiv.style.padding = '1rem';
-  exportDiv.style.background = '#f5f7fa';
-  exportDiv.style.borderRadius = '4px';
+  exportDiv.style.background = 'var(--surface-alt)';
+  exportDiv.style.borderRadius = '10px';
   exportDiv.innerHTML = `
     <h3>Export Files</h3>
     <p><strong>.xlsx grade spreadsheet</strong> and <strong>.txt incorrect answers</strong> will be generated here.</p>
@@ -911,5 +949,5 @@ function showExportOptions() {
 }
 
 // Initialize
-initPasmsPanel();
-load();
+void initPasmsPanel().catch(console.error);
+void load();

@@ -61,7 +61,7 @@ loadMedia();
 export function createMediaRecord({ assignmentId, studentName, type }) {
   ensureMediaLoaded();
   const record = {
-    id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
+    id: ((typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))),
     assignmentId,
     studentName,
     type,

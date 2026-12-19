@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Generate SBOM (CycloneDX)
+        run: npx --yes @cyclonedx/cyclonedx-npm@4.1.2 --output-file sbom.cdx.json --output-format JSON
+      - name: Generate SBOM (SPDX via npm)
+        run: npm sbom --sbom-format=spdx --package-lock-only --omit=dev > sbom.spdx.json || true
+      - name: Build Linux package
+        run: npm run dist -- --linux AppImage
+        continue-on-error: true
+      - name: List release output
+        run: ls -la release || true
+      - name: Attest build provenance (artifacts)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/*
+            sbom.cdx.json
+            sbom.spdx.json
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: skorz-release
+          path: |
+            release/*
+            sbom.cdx.json
+            sbom.spdx.json

@@ -509,6 +509,11 @@ function showMessage(text, type = 'info') {
   setTimeout(() => { messageEl.textContent = ''; }, 5000);
 }
 
+// Expose showMessage to inline page scripts (the HTML has inline handlers
+// that call showMessage without importing this module).
+window.showMessage = showMessage;
+
+
 /** Keep the selected answer-key source and its requirement in sync. */
 function updateAnswerKeyRequirements() {
   const isText = answerKeyType.value === 'text';
@@ -533,6 +538,66 @@ updateAnswerKeyRequirements();
 
 // Worksheet ID lookup button
 lookupWorksheetBtn.addEventListener('click', lookupWorksheetId);
+
+// Add a question row manually (used when the teacher builds a key by hand).
+function addQuestionRow(defaultPoints = 1) {
+  const row = document.createElement('div');
+  row.className = 'question-row';
+
+  const count = pointsList.querySelectorAll('.question-row').length + 1;
+  const rowQId = `q${count}`;
+
+  const questionLabel = document.createElement('label');
+  questionLabel.textContent = `Question ${count}`;
+  questionLabel.htmlFor = `points-${rowQId}`;
+
+  const pointsInput = document.createElement('input');
+  pointsInput.id = `points-${rowQId}`;
+  pointsInput.name = `points_${rowQId}`;
+  pointsInput.type = 'number';
+  pointsInput.value = String(defaultPoints);
+  pointsInput.min = '0';
+  pointsInput.step = 'any';
+  pointsInput.placeholder = '1';
+
+  const removeButton = document.createElement('button');
+  removeButton.type = 'button';
+  removeButton.className = 'remove-question';
+  removeButton.textContent = 'Remove';
+  removeButton.addEventListener('click', () => row.remove());
+
+  // Bubble-sheet key selector (shown only when answerKeyType is bubble-sheet)
+  const keyBubbleLabel = document.createElement('label');
+  keyBubbleLabel.className = 'key-bubble-label';
+  keyBubbleLabel.textContent = 'Correct bubble';
+  keyBubbleLabel.htmlFor = `key-bubble-${rowQId}`;
+  keyBubbleLabel.hidden = answerKeyType.value !== 'bubble-sheet';
+
+  const keyBubbleSelect = document.createElement('select');
+  keyBubbleSelect.id = `key-bubble-${rowQId}`;
+  keyBubbleSelect.name = `keyBubble_${rowQId}`;
+  keyBubbleSelect.className = 'key-bubble-select';
+  keyBubbleSelect.hidden = answerKeyType.value !== 'bubble-sheet';
+  keyBubbleSelect.required = answerKeyType.value === 'bubble-sheet';
+  ['', 'A', 'B', 'C', 'D', 'E'].forEach((choice) => {
+    const option = document.createElement('option');
+    option.value = choice;
+    option.textContent = choice === '' ? 'Key bubble' : choice;
+    keyBubbleSelect.appendChild(option);
+  });
+
+  row.append(questionLabel, pointsInput, keyBubbleLabel, keyBubbleSelect, removeButton);
+  pointsList.appendChild(row);
+}
+
+if (addQuestionBtn) {
+  addQuestionBtn.addEventListener('click', () => addQuestionRow(1));
+}
+
+// Wire Pedillion import button (reads the selected JSON and fills the form).
+if (importPedalionBtn) {
+  importPedalionBtn.addEventListener('click', () => { void importPedillionAssignment(); });
+}
 // --- Pedalion worksheet PDF+JSON auto-load (Electron) ---
 async function tryLoadPedalionWorksheetPair(file) {
   if (!file || !file.name || !file.name.toLowerCase().endsWith('.pdf')) return;

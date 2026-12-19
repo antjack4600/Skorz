@@ -103,7 +103,7 @@ export function createProposal({
   const graded = gradeFromRaw(scoreForGrade, totalPointsPossible);
 
   return {
-    id: (Date.now().toString(36) + Math.random().toString(36).slice(2)),
+    id: ((typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2))),
     assignmentId: assignment.id,
     studentName: mediaRecord.studentName,
     dateGraded: new Date().toISOString(),

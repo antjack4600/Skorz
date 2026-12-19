@@ -7,3 +7,4 @@ exports/
 release/
 .superpowers/
 Skorz-0.1.0.AppImage
+dist-web/

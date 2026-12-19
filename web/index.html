@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Skorz — Scan. Grade. Done.</title>
+  <meta name="description" content="Skorz is the grading component of the Pacific Atlantic ecosystem. Capture student work, review grades, and sync results with PASMS and Pedalion.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
+      </div>
+      <p>Capture work. Review grades. Sync with PASMS.</p>
+      <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="assignment-form.html">Assignment</a>
+        <a href="capture.html">Capture work</a>
+        <a href="review.html">Review</a>
+      </nav>
+      <div class="lang-color-btns">
+        <button class="lang-btn" aria-label="Change language" title="Language"></button>
+        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero-card" aria-labelledby="hero-title">
+      <p class="eyebrow">Pacific Atlantic ecosystem component</p>
+      <h1 id="hero-title" class="hero-title">Grade student work, keep teachers in control.</h1>
+      <p class="hero-lead">Skorz lets teachers create assignments, capture student work from photos or video, review every score before it is saved, and sync confirmed results to PASMS. It works alongside Pedalion worksheets and remains usable as a standalone grading tool.</p>
+      <div class="hero-actions">
+        <a class="button-primary" href="assignment-form.html">Start grading</a>
+        <a class="button-secondary" href="capture.html">Capture student work</a>
+      </div>
+      <p class="muted-note">Local-first. Teacher confirms before any grade is saved. No tracking.</p>
+    </section>
+
+    <section class="feature-grid" aria-label="What Skorz does">
+      <article class="feature-card">
+        <p class="feature-kicker">1. Create</p>
+        <h2>Build or import assignments</h2>
+        <p>Create an assignment, set points per question, and attach an answer key. Import Pedalion worksheet metadata when available.</p>
+      </article>
+      <article class="feature-card">
+        <p class="feature-kicker">2. Capture</p>
+        <h2>Upload photo or video</h2>
+        <p>Capture student work from an image or video file. Scantron-style bubble sheets can be reviewed before scoring.</p>
+      </article>
+      <article class="feature-card">
+        <p class="feature-kicker">3. Confirm</p>
+        <h2>Review before saving</h2>
+        <p>Skorz proposes scores, but the teacher reviews every question and confirms the final result before files are created or synced.</p>
+      </article>
+    </section>
+
+    <form class="integration-panel" aria-labelledby="integration-title">
+      <fieldset>
+        <legend id="integration-title">Ecosystem integration</legend>
+        <p class="notice">Hierarchy: <strong>PASMS</strong> is the main system of record. <strong>Pedalion</strong> provides curriculum/worksheets. <strong>Skorz</strong> handles grading and answer capture. <strong>Class Glasses</strong> visualizes results.</p>
+        <div class="integration-grid">
+          <div class="integration-item">
+            <h3>PASMS</h3>
+            <p>Connect a PASMS account from the Review page to sync confirmed grades and feedback into the PASMS workflow.</p>
+            <a class="secondary-action" href="review.html">Open PASMS sync</a>
+          </div>
+          <div class="integration-item">
+            <h3>Pedalion</h3>
+            <p>Import Pedalion worksheet JSON or load a Pedalion worksheet pair in the desktop app to prefill assignment details.</p>
+            <a class="secondary-action" href="assignment-form.html">Import Pedalion worksheet</a>
+          </div>
+          <div class="integration-item">
+            <h3>Web upload & grading</h3>
+            <p>Use this website to upload student work, review answers, and confirm grades. AI-assisted grading is available when configured.</p>
+            <a class="secondary-action" href="capture.html">Upload student work</a>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <footer class="app-footer" aria-label="Legal and privacy">
+      <a href="privacy.html">Privacy &amp; local data</a>
+      <span class="meta-sep" aria-hidden="true">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="meta-sep" aria-hidden="true">|</span>
+      <span class="muted-note">Local-first. No tracking.</span>
+    </footer>
+  </main>
+
+  <script src="ui-shell.js" defer></script>
+</body>
+</html>

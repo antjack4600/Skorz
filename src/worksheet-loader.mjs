@@ -62,6 +62,29 @@ export function getWorksheetJsonPath(pdfPath) {
   return pdfPath.slice(0, -4) + '.json';
 }
 
+/**
+ * Security: ensure pdfPath resolves inside the worksheets root (or an
+ * explicitly allowed root). Prevents path traversal / arbitrary file read
+ * via crafted sibling .json paths.
+ */
+export function assertPdfPathWithinRoot(pdfPath, rootDir = WORKSHEETS_ROOT) {
+  if (typeof pdfPath !== 'string' || !pdfPath.toLowerCase().endsWith('.pdf')) {
+    throw new Error('pdfPath must be a .pdf file path');
+  }
+  const resolved = path.resolve(pdfPath);
+  const root = path.resolve(rootDir);
+  // Resolve symlinks when possible to prevent symlink escapes.
+  let realResolved = resolved;
+  let realRoot = root;
+  try { realResolved = fs.realpathSync(resolved); } catch { /* file may not exist yet; keep resolved */ }
+  try { realRoot = fs.realpathSync(root); } catch { /* keep resolved */ }
+  const rel = path.relative(realRoot, realResolved);
+  if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`pdfPath must be inside ${root}`);
+  }
+  return realResolved;
+}
+
 export function parseWorksheetFilename(filePath) {
   const base = path.basename(filePath);
   const m = base.match(WORKSHEET_FILENAME_RE);
