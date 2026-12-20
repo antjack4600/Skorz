@@ -8,3 +8,6 @@ release/
 .superpowers/
 Skorz-0.1.0.AppImage
 dist-web/
+
+# Local headless bridge runtime data (no secrets)
+data-bridge/
