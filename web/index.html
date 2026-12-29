@@ -15,21 +15,6 @@
   <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <!-- Compact Header -->
-  <header class="compact-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="40" height="38">
-      </div>
-      <nav aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Home</a>
-      </nav>
-      <div class="header-actions">
-        <a class="button-secondary" href="capture.html">Capture work</a>
-      </div>
-    </div>
-  </header>
-
   <main id="main" tabindex="-1">
     <section class="hero-card" aria-labelledby="hero-title">
       <p class="eyebrow">Pacific Atlantic ecosystem component</p>
@@ -85,7 +70,25 @@
     </form>
   </main>
 
-  <!-- Footer -->
+  <!-- Unified fixed top-right control dock: one shared background -->
+<div class="lang-color-btns" data-i18n-skip>
+ <div class="controls-dock">
+  <div class="controls-rows">
+   <div class="color-btn-row" id="colorButtonRow" role="group" aria-label="Colors"></div>
+   <div class="lang-btn-row" id="langButtonRow" role="group" aria-label="Language"></div>
+  </div>
+  <div class="dock-actions">
+   <button type="button" class="mode-toggle" id="modeToggle" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false">
+    <span class="mode-icon" aria-hidden="true">☾</span><span class="action-label">Dark</span>
+   </button>
+   <button type="button" class="logout-btn" id="logoutBtn" title="Log out of your account" aria-label="Log out of your account">
+    <span class="logout-icon" aria-hidden="true">↪</span><span class="action-label">Log out</span>
+   </button>
+  </div>
+ </div>
+ <div id="dockStatus" class="dock-status" role="status" aria-live="polite"></div>
+</div>
+
   <footer class="app-footer" aria-label="Legal and privacy">
     <div class="footer-content">
       <a href="privacy.html">Privacy &amp; local data</a>
