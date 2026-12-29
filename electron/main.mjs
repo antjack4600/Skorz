@@ -42,7 +42,7 @@ function createWindow() {
   });
 
   // Load the web app from the local file system
-  const indexPath = join(__dirname, '..', 'web', 'assignment-form.html');
+  const indexPath = join(__dirname, '..', 'web', 'index.html');
   mainWindow.loadFile(indexPath);
 
   // Open DevTools in development (uncomment for debugging)

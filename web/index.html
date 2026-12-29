@@ -3,30 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
   <title>Skorz — Scan. Grade. Done.</title>
   <meta name="description" content="Skorz is the grading component of the Pacific Atlantic ecosystem. Capture student work, review grades, and sync results with PASMS and Pedalion.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <script src="controls-init.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <header>
+  <!-- Compact Header -->
+  <header class="compact-header">
     <div class="header-inner">
       <div class="brand">
-        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
+        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="40" height="38">
       </div>
-      <p>Capture work. Review grades. Sync with PASMS.</p>
       <nav aria-label="Main navigation">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="assignment-form.html">Assignment</a>
-        <a href="capture.html">Capture work</a>
-        <a href="review.html">Review</a>
       </nav>
-      <div class="lang-color-btns">
-        <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
+      <div class="header-actions">
+        <a class="button-secondary" href="capture.html">Capture work</a>
       </div>
     </div>
   </header>
@@ -84,15 +83,21 @@
         </div>
       </fieldset>
     </form>
-
-    <footer class="app-footer" aria-label="Legal and privacy">
-      <a href="privacy.html">Privacy &amp; local data</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <a href="terms.html">Terms</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <span class="muted-note">Local-first. No tracking.</span>
-    </footer>
   </main>
+
+  <!-- Footer -->
+  <footer class="app-footer" aria-label="Legal and privacy">
+    <div class="footer-content">
+      <a href="privacy.html">Privacy &amp; local data</a>
+      <span class="footer-sep" aria-hidden="true">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="footer-sep" aria-hidden="true">|</span>
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="muted-note">Local-first. No tracking.</span>
+    </div>
+  </footer>
 
   <script src="ui-shell.js" defer></script>
 </body>

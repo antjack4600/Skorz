@@ -79,6 +79,132 @@ img { max-width: 100%; height: auto; }
   left: 1rem;
   top: 1rem;
   width: auto;
+}
+
+/* Compact Header */
+.compact-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  transition: top 0.3s ease;
+}
+
+.compact-header .header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.compact-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact-header .brand-logo {
+  width: 32px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.compact-header nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.compact-header nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.compact-header nav a:hover {
+  background: color-mix(in srgb, var(--brand) 10%, var(--card));
+  color: var(--brand);
+}
+
+.compact-header nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--brand) 20%, var(--card));
+  color: var(--brand);
+}
+
+.compact-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact-header .button-secondary {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Footer */
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-content a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+
+.footer-content a:hover {
+  color: var(--brand);
+}
+
+.footer-sep {
+  margin: 0 8px;
+  color: var(--muted);
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 12px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+/* Ensure hero card has enough space below compact header */
+.hero-card {
+  margin-top: 80px;
+  padding-top: 20px;
+}
+
+/* Feature grid */
+.feature-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
   height: auto;
   padding: 0.75rem 1rem;
   background: var(--surface);
