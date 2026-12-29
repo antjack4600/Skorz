@@ -99,11 +99,11 @@
     </section>
   </main>
 
-  <!-- Unified fixed top-right control dock -->
+  <!-- Unified fixed top-right claymorphic control dock (half size) -->
 <nav class="control-dock" aria-label="Control dock with color, language, and mode options">
   <div class="dock-bg">
     <div class="dock-inner">
-      <!-- Color row - 8 theme swatches -->
+      <!-- Color row - 8 circular clay swatches -->
       <div class="color-row" id="colorButtonRow" role="group" aria-label="Colors">
         <div class="color-swatch active" data-theme-set="blue" title="Blue theme"></div>
         <div class="color-swatch" data-theme-set="purple" title="Purple theme"></div>
@@ -116,7 +116,7 @@
         <div class="color-swatch" data-theme-set="gold" title="Gold theme"></div>
       </div>
 
-      <!-- Language row - 9 language flags -->
+      <!-- Language row - 9 circular clay flags -->
       <div class="lang-row" id="langButtonRow" role="group" aria-label="Language">
         <button class="lang-btn active" data-lang-set="en" aria-label="English">
           <span class="lang-flag">🇺🇸</span>
@@ -156,15 +156,15 @@
         </button>
       </div>
 
-      <!-- Dock actions -->
+      <!-- Dock actions: sign in/out button + mode toggle -->
       <div class="dock-actions">
+        <!-- Sign in/out button - text changes based on login status -->
         <button class="mode-btn" id="modeToggle" aria-label="Switch to dark mode" aria-pressed="false">
           <span class="mode-icon">☾</span>
           <span class="action-label">Dark</span>
         </button>
-        <button class="logout-btn" id="logoutBtn" title="Log out of your account" aria-label="Log out of your account">
-          <span class="logout-icon">↪</span>
-          <span class="action-label">Log out</span>
+        <button class="logout-btn" id="loginBtn" aria-label="Log in to your account">
+          <span class="action-label">Log in</span>
         </button>
       </div>
     </div>

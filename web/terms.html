@@ -3,37 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
   <title>Skorz — Terms of Use</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self';">
+  <script src="controls-init.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
-  <header>
-    <div class="header-inner">
-      <div class="brand"><img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92"></div>
-      <p>Terms of use</p>
-      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html">Assignment</a><a href="capture.html">Capture work</a><a href="review.html">Review</a></nav>
-      <div class="lang-color-btns">
-        <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
-      </div>
-    </div>
-  </header>
+
   <main id="main" tabindex="-1">
-    <form>
-      <fieldset>
-        <legend>Terms (local tool)</legend>
-        <p><strong>Use:</strong> Skorz is provided to help teachers create assignments, capture work, and review grades. You are responsible for verifying grades before confirming/saving them.</p>
-        <p><strong>No warranty:</strong> Skorz is provided "as is" without warranties to the extent permitted by law. AI-assisted suggestions are proposals and must be reviewed by a teacher.</p>
-        <p><strong>Data responsibility:</strong> You are responsible for protecting student data stored on your device and for complying with your school’s policies and applicable laws.</p>
-        <p><strong>Acceptable use:</strong> Do not use Skorz to misuse personal data, bypass school policies, or upload unlawful content to connected services.</p>
-        <p><strong>Changes:</strong> These local terms may be updated with new versions of the app.</p>
-      </fieldset>
-    </form>
-    <p><a class="secondary-action" href="privacy.html">Privacy &amp; local data</a></p>
+    <!-- Claymorphic header -->
+    <header class="clay-header" style="width: 100%; margin: 0 auto; padding: 1rem 1rem 0;">
+      <div class="header-inner" style="max-width: 1200px; margin: 0 auto;">
+        <div class="brand" style="display: flex; align-items: center; gap: 0.75rem;">
+          <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
+            <use href="skorz_logo.svg#icon"></use>
+          </svg>
+          <span class="brand-title">Skorz</span>
+        </div>
+        <nav aria-label="Main navigation">
+          <a href="index.html" style="margin-left: 1rem; color: var(--muted); font-size: 0.875rem; text-decoration: none;">Home</a>
+          <a href="assignment-form.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none;">Assignment</a>
+          <a href="capture.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Capture</a>
+          <a href="review.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Review</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class="clay-card" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
+        <fieldset>
+          <legend style="font-size: 1.25rem; color: var(--ink);">Terms of Use</legend>
+          
+          <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--ink-soft);">
+            Skorz is provided to help teachers create assignments, capture work, and review grades. You are responsible for verifying grades before confirming/saving them.
+          </p>
+          
+          <div style="margin-bottom: 1rem;">
+            <h4 style="font-size: 1rem; color: var(--ink); margin-bottom: 0.5rem;">No warranty:</h4>
+            <p style="font-size: 0.875rem; color: var(--ink-soft); line-height: 1.8;">
+              Skorz is provided "as is" without warranties to the extent permitted by law. AI-assisted suggestions are proposals and must be reviewed by a teacher.
+            </p>
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <h4 style="font-size: 1rem; color: var(--ink); margin-bottom: 0.5rem;">Data responsibility:</h4>
+            <p style="font-size: 0.875rem; color: var(--ink-soft); line-height: 1.8;">
+              You are responsible for protecting student data stored on your device and for complying with your school's policies and applicable laws.
+            </p>
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <h4 style="font-size: 1rem; color: var(--ink); margin-bottom: 0.5rem;">Acceptable use:</h4>
+            <p style="font-size: 0.875rem; color: var(--ink-soft); line-height: 1.8;">
+              Do not use Skorz to misuse personal data, bypass school policies, or upload unlawful content to connected services.
+            </p>
+          </div>
+        </fieldset>
+      </div>
+    </main>
   </main>
+
+  <footer class="app-footer" style="margin-top: 2rem;">
+    <div class="footer-content" style="justify-content: center;">
+      <a href="privacy.html">Privacy & local data</a>
+      <span class="footer-separator">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="footer-separator">|</span>
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="muted-note">Local-first. No tracking.</span>
+    </div>
+  </footer>
+
   <script src="ui-shell.js" defer></script>
 </body>
 </html>

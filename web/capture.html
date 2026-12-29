@@ -3,81 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:,">
+  <meta name="color-scheme" content="light dark">
   <title>Skorz — Capture Student Work</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <script src="controls-init.js"></script>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
-      </div>
-      <p>Capture student work</p>
-      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html">Assignment</a><a href="capture.html" aria-current="page">Capture work</a><a href="review.html">Review</a></nav>
-      <div class="lang-color-btns">
-        <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
-      </div>
-    </div>
-  </header>
-
   <main id="main" tabindex="-1">
-    <form id="captureForm">
-      <fieldset>
-        <legend>Student</legend>
-        <label for="studentName">Student name</label>
-        <input type="text" id="studentName" name="studentName" required
-               placeholder="e.g. Alice Johnson">
-      </fieldset>
-
-      <fieldset id="assignmentSelectField">
-        <legend>Assignment</legend>
-        <select id="assignmentSelect" name="assignmentId" required>
-          <option value="">Select an assignment</option>
-        </select>
-        <a id="printScantronSheet" class="secondary-action" target="_blank" rel="noopener" hidden>Print Skorz response sheet</a>
-      </fieldset>
-
-      <fieldset>
-        <legend>Capture</legend>
-        <label>
-          <input type="checkbox" id="scantronMode" name="scantronMode">
-          Scantron mode (bubble sheet)
-        </label>
-        <p id="scantronHint" class="field-hint" hidden>
-          Photograph a flat, well-lit bubble sheet so bubbles are clearly detectable.
-        </p>
-
-        <div class="capture-buttons">
-          <button type="button" id="takePhoto">Take Photo</button>
-          <button type="button" id="recordVideo">Record Video</button>
+    <!-- Claymorphic header -->
+    <header class="clay-header" style="width: 100%; margin: 0 auto; padding: 1rem 1rem 0;">
+      <div class="header-inner" style="max-width: 1200px; margin: 0 auto;">
+        <div class="brand" style="display: flex; align-items: center; gap: 0.75rem;">
+          <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
+            <use href="skorz_logo.svg#icon"></use>
+          </svg>
+          <span class="brand-title">Skorz</span>
         </div>
+        <nav aria-label="Main navigation">
+          <a href="index.html" style="margin-left: 1rem; color: var(--muted); font-size: 0.875rem; text-decoration: none;">Home</a>
+          <a href="assignment-form.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none;">Assignment</a>
+          <a href="capture.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none; aria-current="page">Capture</a>
+          <a href="review.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Review</a>
+        </nav>
+      </div>
+    </header>
 
-        <label for="mediaFile">Or choose existing file</label>
-        <input type="file" id="mediaFile" name="mediaFile"
-               accept="image/*,video/*">
-      </fieldset>
-
-      <button type="submit">Review Work</button>
-    </form>
-
-    <div id="preview" style="display:none; margin-top:1rem;"></div>
-    <div id="message" role="status" aria-live="polite"></div>
-    <footer class="app-footer" aria-label="Legal and privacy">
-      <a href="privacy.html">Privacy &amp; local data</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <a href="terms.html">Terms</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <span class="muted-note">Local-first. No tracking.</span>
-    </footer>
+    <main id="main" tabindex="-1">
+      <div class="clay-card" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
+        <fieldset>
+          <legend style="font-size: 1.25rem; color: var(--ink);">Capture Student Work</legend>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Student Name</label>
+            <input type="text" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" placeholder="e.g. May Bhone Myat Zaw">
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Student ID (optional)</label>
+            <input type="text" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" placeholder="e.g. S-2024-001">
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Select File</label>
+            <input type="file" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;">
+            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">Supported: JPG, PNG, MP4 under 50MB</p>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" style="background: var(--danger); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Cancel</button>
+            <button type="submit" style="background: var(--brand-accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Capture work</button>
+          </div>
+        </fieldset>
+      </div>
+    </main>
   </main>
 
-  <script src="capture.js" type="module"></script>
-  <script src="ui-shell.js" defer></script>
+  <footer class="app-footer" style="margin-top: 2rem;">
+    <div class="footer-content" style="justify-content: center;">
+      <a href="privacy.html">Privacy & local data</a>
+      <span class="footer-separator">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="footer-separator">|</span>
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="muted-note">Local-first. No tracking.</span>
+    </div>
+  </footer>
 
+  <script src="ui-shell.js" defer></script>
 </body>
 </html>

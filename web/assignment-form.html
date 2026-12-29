@@ -3,115 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:,">
+  <meta name="color-scheme" content="light dark">
   <title>Skorz — Create Assignment</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <script src="controls-init.js"></script>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
-      </div>
-      <p>Create a new assignment</p>
-      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html" aria-current="page">Assignment</a><a href="capture.html">Capture work</a><a href="review.html">Review</a></nav>
-      <div class="lang-color-btns">
-        <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
-      </div>
-    </div>
-  </header>
-
   <main id="main" tabindex="-1">
-    <form id="assignmentForm">
-      <fieldset>
-        <legend>Assignment Details</legend>
-
-        <label for="assignmentName">Assignment name</label>
-        <input type="text" id="assignmentName" name="name" required
-               placeholder="e.g. Math Quiz 1">
-
-        <label for="subject">Subject</label>
-        <input type="text" id="subject" name="subject" required
-               placeholder="e.g. Mathematics">
-
-        <label for="gradeLevel">Grade level</label>
-        <input type="text" id="gradeLevel" name="gradeLevel" required
-               placeholder="e.g. 5">
-
-        <label for="totalPointsPossible">Total points possible</label>
-        <input type="number" id="totalPointsPossible" name="totalPointsPossible" required
-               min="0.01" step="any" placeholder="e.g. 10">
-      </fieldset>
-
-      <fieldset>
-        <legend>Worksheet ID (Optional but Recommended)</legend>
-        <p>Enter the worksheet ID from the printed Pedillion worksheet. This auto-populates subject, points, and question types.</p>
-        
-        <label for="worksheetId">Worksheet ID</label>
-        <input type="text" id="worksheetId" name="worksheetId" placeholder="e.g. PED-ENG-prek-001">
-        <button type="button" id="lookupWorksheetIdBtn">Lookup Worksheet</button>
-        <div id="worksheetInfo" class="worksheet-info" hidden>
-          <p><strong>Subject:</strong> <span id="worksheetSubject">—</span></p>
-          <p><strong>Points:</strong> <span id="worksheetPoints">—</span></p>
-          <p><strong>Question Types:</strong> <span id="worksheetTypes">—</span></p>
+    <!-- Claymorphic header -->
+    <header class="clay-header" style="width: 100%; margin: 0 auto; padding: 1rem 1rem 0;">
+      <div class="header-inner" style="max-width: 1200px; margin: 0 auto;">
+        <div class="brand" style="display: flex; align-items: center; gap: 0.75rem;">
+          <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
+            <use href="skorz_logo.svg#icon"></use>
+          </svg>
+          <span class="brand-title">Skorz</span>
         </div>
-      </fieldset>
+        <nav aria-label="Main navigation">
+          <a href="index.html" style="margin-left: 1rem; color: var(--muted); font-size: 0.875rem; text-decoration: none;">Home</a>
+          <a href="assignment-form.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none;">Assignment</a>
+          <a href="capture.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Capture</a>
+          <a href="review.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Review</a>
+        </nav>
+      </div>
+    </header>
 
-      <fieldset>
-        <legend>Points per Question</legend>
-        <p id="pointsHint">Enter the point value for each question. Total will be calculated automatically.</p>
-        <div id="pointsList">
-          <!-- Dynamically added question rows -->
-        </div>
-        <button type="button" id="addQuestion">Add question</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Correct Answer Key</legend>
-        <label for="answerKeyType">Answer key type</label>
-        <select id="answerKeyType" name="answerKeyType" required>
-          <option value="text">Typed answers or text file</option>
-          <option value="image">Image (photo/scan)</option>
-          <option value="pdf">PDF document</option>
-          <option value="bubble-sheet">Bubble sheet (Scantron)</option>
-          <option value="pedillion">Pedillion worksheet (import)</option>
-        </select>
-
-        <div id="pedillionImportSection" class="pedillion-import" hidden>
-          <label>Import from Pedillion</label>
-          <input type="file" id="pedalionFile" accept=".json">
-          <button type="button" id="importPedalionBtn">Convert Pedillion Assignment</button>
-          <p id="pedalionStatus" class="pedalion-status"></p>
-        </div>
-
-        <label for="answerKeyFile">Answer key file</label>
-        <input type="file" id="answerKeyFile" name="answerKeyFile" accept=".txt,.pdf,.jpg,.jpeg,.png">
-        <p id="answerKeyFileHelp">Choose an image or PDF key. For a text key, type the answers below.</p>
-
-        <label id="answerKeyTextLabel" for="answerKeyText">Or type correct answers</label>
-        <textarea id="answerKeyText" name="answerKeyText" rows="4"
-                  placeholder="e.g. q1:A,q2:B,q3:C,q4:D"></textarea>
-      </fieldset>
-
-      <button type="submit">Create Assignment</button>
-
-      <div id="message" role="status" aria-live="polite"></div>
-    </form>
-    <footer class="app-footer" aria-label="Legal and privacy">
-      <a href="privacy.html">Privacy &amp; local data</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <a href="terms.html">Terms</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <span class="muted-note">Local-first. No tracking.</span>
-    </footer>
+    <main id="main" tabindex="-1">
+      <div class="clay-card" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
+        <fieldset>
+          <legend style="font-size: 1.25rem; color: var(--ink);">Assignment Details</legend>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Assignment Name</label>
+              <input type="text" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" placeholder="e.g. Math Quiz Chapter 4">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Points per Question</label>
+              <input type="number" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" min="1" placeholder="e.g. 10">
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Subject</label>
+            <select style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;">
+              <option value="" disabled>Select subject</option>
+              <option value="math">Math</option>
+              <option value="english">English</option>
+              <option value="science">Science</option>
+              <option value="history">History</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Term</label>
+            <select style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;">
+              <option value="" disabled>Select term</option>
+              <option value="term1">Term 1</option>
+              <option value="term2">Term 2</option>
+              <option value="term3">Term 3</option>
+            </select>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" style="background: var(--brand-primary); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Cancel</button>
+            <button type="submit" style="background: var(--brand-accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Create Assignment</button>
+          </div>
+        </fieldset>
+      </div>
+    </main>
   </main>
 
-  <script src="assignment-form.js" type="module"></script>
-  <script src="ui-shell.js" defer></script>
+  <footer class="app-footer" style="margin-top: 2rem;">
+    <div class="footer-content" style="justify-content: center;">
+      <a href="privacy.html">Privacy & local data</a>
+      <span class="footer-separator">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="footer-separator">|</span>
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="muted-note">Local-first. No tracking.</span>
+    </div>
+  </footer>
 
+  <script src="ui-shell.js" defer></script>
 </body>
 </html>

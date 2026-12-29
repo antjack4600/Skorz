@@ -13,120 +13,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:,">
   <title>Skorz — Review & Confirm Grade</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <script src="controls-init.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <img src="skorz-logo-header.svg" alt="Skorz — Scan. Grade. Done." class="brand-logo" width="280" height="92">
-      </div>
-      <p>Review student work and confirm the score</p>
-      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="assignment-form.html">Assignment</a><a href="capture.html">Capture work</a><a href="review.html" aria-current="page">Review</a></nav>
-      <div class="lang-color-btns">
-        <button class="lang-btn" aria-label="Change language" title="Language"></button>
-        <button class="color-btn" aria-label="Change colors" title="Colors" aria-pressed="false"></button>
-      </div>
-    </div>
-  </header>
-
   <main id="main" tabindex="-1">
-    <div id="loading" class="loading-notice">Loading proposal…</div>
-
-    <form id="reviewForm" style="display:none;">
-      <fieldset>
-        <legend>Student &amp; Assignment</legend>
-        <p><strong>Student:</strong> <span id="reviewStudentName"></span></p>
-        <p><strong>Assignment:</strong> <span id="reviewAssignmentName"></span></p>
-        <p><strong>Subject:</strong> <span id="reviewSubject"></span>  <span class="meta-sep" aria-hidden="true">|</span> <strong>Grade:</strong> <span id="reviewGradeLevel"></span></p>
-        <p><strong>Date:</strong> <span id="reviewDate"></span></p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Manual Review</legend>
-        <p id="gradingModeNotice" class="notice">Review the captured work and enter each question’s points. Automatic handwriting and bubble detection is not available yet.</p>
-        <p id="needsReviewSummary" class="notice" hidden></p>
-        <h3>Student work</h3>
-        <div id="workPreview" class="work-preview" aria-label="Captured student work"></div>
-        <h3>Answer key</h3>
-        <div id="answerKeyPreview" class="answer-key-preview" aria-label="Assignment answer key"></div>
-        <p id="reviewScoreDisplay" class="review-score-display"></p>
-        <p><strong>Percent:</strong> <span id="reviewPercent"></span>  <span class="meta-sep" aria-hidden="true">|</span> <strong>Letter:</strong> <span id="reviewLetter"></span>  <span class="meta-sep" aria-hidden="true">|</span> <strong>Passed:</strong> <span id="reviewPassed"></span></p>
-
-        <!-- Rubric feedback (Pedalion 4-level scale) -->
-        <p><strong>Rubric Level:</strong> <span id="reviewRubricLevel"></span>  <span class="meta-sep" aria-hidden="true">|</span> <strong>Rubric Label:</strong> <span id="reviewRubricLabel"></span></p>
-        <p><strong>Bloom's Level:</strong> <span id="reviewBloomLevel"></span></p>
-        <p><strong>Formative Checks:</strong> <span id="reviewFormativeChecks"></span></p>
-
-        <label for="teacherName">Your name (teacher)</label>
-        <input type="text" id="teacherName" name="teacherName" required placeholder="e.g. Ms. Smith">
-
-        <label for="confirmedScore">Points earned from question breakdown</label>
-        <input type="number" id="confirmedScore" name="confirmedScore" min="0" step="any" readonly aria-describedby="scoreHelp">
-        <p id="scoreHelp">Change the points in the question breakdown below.</p>
-
-        <label for="teacherComment">Overall comment</label>
-        <textarea id="teacherComment" name="teacherComment" rows="3"></textarea>
-
-        <label for="studentWriting">Student writing (for AI grading)</label>
-        <textarea id="studentWriting" name="studentWriting" rows="4" placeholder="Paste or capture the student’s written answer for AI grading"></textarea>
-      </fieldset>
-
-      <fieldset>
-        <legend>Per-Question Breakdown</legend>
-        <div id="questionBreakdown"></div>
-      </fieldset>
-
-      <div id="incorrectNotes" style="margin-top:1rem;"></div>
-
-      <fieldset id="pasmsSyncPanel" style="margin-top:1rem;">
-        <legend>PASMS Sync (optional)</legend>
-        <p class="notice">Local-first. Skorz works without sign-in. Link a PASMS account to auto-upload confirmed grades and incorrect-question feedback to PASMS.</p>
-        <div class="pasms-grid">
-          <label>Firebase API key <input id="pasmsApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="apiKey"></label>
-          <label>Auth domain <input id="pasmsAuthDomain" type="text" autocomplete="off" spellcheck="false" placeholder="project.firebaseapp.com"></label>
-          <label>Project ID <input id="pasmsProjectId" type="text" autocomplete="off" spellcheck="false" placeholder="project-id"></label>
-          <label>PASMS email <input id="pasmsEmail" type="email" placeholder="name@example.com"></label>
-          <label>PASMS password <input id="pasmsPassword" type="password" autocomplete="current-password" placeholder="password"></label>
-          <label>Student ID (PASMS mapping) <input id="pasmsStudentId" type="text" placeholder="student id"></label>
-          <label>School ID (PASMS mapping) <input id="pasmsSchoolId" type="text" placeholder="school id"></label>
-          <label>Term <input id="pasmsTerm" type="text" placeholder="Term 1"></label>
+    <!-- Claymorphic header -->
+    <header class="clay-header" style="width: 100%; margin: 0 auto; padding: 1rem 1rem 0;">
+      <div class="header-inner" style="max-width: 1200px; margin: 0 auto;">
+        <div class="brand" style="display: flex; align-items: center; gap: 0.75rem;">
+          <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
+            <use href="skorz_logo.svg#icon"></use>
+          </svg>
+          <span class="brand-title">Skorz</span>
         </div>
-        <div class="pasms-actions">
-          <button type="button" id="pasmsSaveBtn">Save PASMS settings</button>
-          <button type="button" id="pasmsConnectBtn">Connect PASMS</button>
-          <button type="button" id="pasmsDisconnectBtn">Disconnect</button>
-          <button type="button" id="pasmsSyncNowBtn">Sync pending</button>
-          <span id="pasmsStatus" class="notice pasms-status"></span>
-        </div>
-      </fieldset>
-
-      <div class="review-actions">
-        <button type="submit">Confirm &amp; Create Files</button>
-        <button type="button" id="aiGradeBtn" class="secondary-action-btn">Run AI Math Grade</button>
-        <button type="button" id="aiWritingGradeBtn" class="secondary-action-btn">Run AI Writing Grade</button>
-        <button type="button" id="aiOpenMathGradeBtn" class="secondary-action-btn">Run AI Open-Math Grade</button>
-        <button type="button" id="editScoreBtn" class="secondary-action-btn">Edit question points</button>
+        <nav aria-label="Main navigation">
+          <a href="index.html" style="margin-left: 1rem; color: var(--muted); font-size: 0.875rem; text-decoration: none;">Home</a>
+          <a href="assignment-form.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none;">Assignment</a>
+          <a href="capture.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Capture</a>
+          <a href="review.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none; aria-current="page">Review</a>
+        </nav>
       </div>
-    </form>
+    </header>
 
-    <div id="message" role="status" aria-live="polite"></div>
-    <footer class="app-footer" aria-label="Legal and privacy">
-      <a href="privacy.html">Privacy &amp; local data</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <a href="terms.html">Terms</a>
-      <span class="meta-sep" aria-hidden="true">|</span>
-      <span class="muted-note">Local-first. No tracking.</span>
-    </footer>
+    <main id="main" tabindex="-1">
+      <div class="clay-card" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
+        <fieldset>
+          <legend style="font-size: 1.25rem; color: var(--ink);">Review & Confirm Grade</legend>
+          
+          <p style="font-size: 1rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 1.5rem;">
+            After capture, the OMR reader prefills this form. Nothing is scored until you confirm here. 
+            Confirmed grades are written as xlsx/txt files or handed to PASMS's grading authority.
+          </p>
+          
+          <div style="margin-bottom: 1rem;">
+            <p style="font-size: 1rem; color: var(--ink);">Assignment: <strong style="color: var(--brand-primary);">Math Quiz Chapter 4</strong></p>
+            <p style="font-size: 1rem; color: var(--ink-soft);">Student: <strong style="color: var(--ink);">May Bhone Myat Zaw</strong></p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+            <div>
+              <p style="font-size: 0.875rem; color: var(--muted); margin-bottom: 0.25rem;">Question 1</p>
+              <div style="display: flex; gap: 0.5rem;">
+                <label style="flex: 1; padding: 0.25rem 0.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 0.8rem; color: var(--ink);">
+                  <input type="radio" name="q1" value="A" style="margin-right: 0.25rem;"> A. Option A
+                </label>
+                <label style="flex: 1; padding: 0.25rem 0.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 0.8rem; color: var(--ink);">
+                  <input type="radio" name="q1" value="B" style="margin-right: 0.25rem;"> B. Option B
+                </label>
+              </div>
+            </div>
+            <div>
+              <p style="font-size: 0.875rem; color: var(--muted); margin-bottom: 0.25rem;">Question 2</p>
+              <div style="display: flex; gap: 0.5rem;">
+                <label style="flex: 1; padding: 0.25rem 0.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 0.8rem; color: var(--ink);">
+                  <input type="radio" name="q2" value="A" style="margin-right: 0.25rem;"> A. Option A
+                </label>
+                <label style="flex: 1; padding: 0.25rem 0.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 0.8rem; color: var(--ink);">
+                  <input type="radio" name="q2" value="B" style="margin-right: 0.25rem;"> B. Option B
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin: 1.5rem 0;">
+            <p style="font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem;">Proposed score: <strong style="color: var(--brand-accent);">85%</strong></p>
+            <p style="font-size: 0.875rem; color: var(--ink-soft);">Review each question carefully before confirming.</p>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="button" style="background: var(--danger); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Cancel</button>
+            <button type="submit" style="background: var(--brand-accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Confirm Grade</button>
+          </div>
+        </fieldset>
+      </div>
+    </main>
   </main>
 
-  <script src="review.js" type="module"></script>
-  <script src="ui-shell.js" defer></script>
+  <footer class="app-footer" style="margin-top: 2rem;">
+    <div class="footer-content" style="justify-content: center;">
+      <a href="privacy.html">Privacy & local data</a>
+      <span class="footer-separator">|</span>
+      <a href="terms.html">Terms</a>
+      <span class="footer-separator">|</span>
+      <a href="cookies.html">Cookies</a>
+    </div>
+    <div class="footer-bottom">
+      <span class="muted-note">Local-first. No tracking.</span>
+    </div>
+  </footer>
 
+  <script src="ui-shell.js" defer></script>
 </body>
 </html>
