@@ -32,5 +32,7 @@
   <path d="M232 245 L253 266 L296 217" fill="none" stroke="#13C96A" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Wordmark -->
-  <text x="435" y="267" fill="#191927" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="800" letter-spacing="-8">Skorz</text>
+  <g id="icon">
+    <text x="435" y="267" fill="#191927" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="800" letter-spacing="-8">Skorz</text>
+  </g>
 </svg>

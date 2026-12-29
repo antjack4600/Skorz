@@ -1,11 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-type="software" data-radius="soft" data-buttons="pill" data-motion="enter">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <meta name="site-kind" content="software">
-  <meta name="page-type" content="software">
   <title>Skorz — Scan. Grade. Done.</title>
   <meta name="description" content="Skorz is the grading component of the Pacific Atlantic ecosystem. Capture student work, review grades, and sync results with PASMS and Pedalion.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
@@ -18,50 +16,41 @@
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <main id="main" tabindex="-1">
-    <!-- Hero section with brand logo -->
-    <section class="hero" aria-labelledby="hero-heading" data-enter>
+    <!-- Hero section -->
+    <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-container">
-        <!-- Brand/logo -->
-        <div class="brand-area">
+        <div class="brand">
           <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
             <use href="skorz_logo.svg#icon"></use>
           </svg>
-          <h1 class="brand-title" id="hero-heading">Skorz</h1>
+          <h1 id="hero-heading" class="hero-title">Skorz</h1>
         </div>
-
-        <!-- Hero content -->
-        <div class="hero-content">
-          <p class="hero-subtitle">Pacific Atlantic ecosystem component</p>
-          <p class="hero-description">Skorz lets teachers create assignments, capture student work from photos or video, review every score before it is saved, and sync confirmed results to PASMS. It works alongside Pedalion worksheets and remains usable as a standalone grading tool.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="assignment-form.html">Start grading</a>
-            <a class="button button-secondary" href="capture.html">Capture student work</a>
-          </div>
-          <p class="hero-tagline">Local-first. Teacher confirms before any grade is saved. No tracking.</p>
+        <p class="hero-subtitle">Pacific Atlantic ecosystem component</p>
+        <p class="hero-description">Skorz lets teachers create assignments, capture student work from photos or video, review every score before it is saved, and sync confirmed results to PASMS. It works alongside Pedalion worksheets and remains usable as a standalone grading tool.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="assignment-form.html">Start grading</a>
+          <a class="button button-secondary" href="capture.html">Capture student work</a>
         </div>
+        <p class="muted-note">Local-first. Teacher confirms before any grade is saved. No tracking.</p>
       </div>
     </section>
 
-    <!-- Features section -->
     <section class="features" aria-label="What Skorz does">
       <div class="section-header">
         <h2>Grade student work efficiently</h2>
         <p>Skorz streamlines the grading workflow from capture to confirmation.</p>
       </div>
-
       <div class="feature-grid">
         <article class="feature-card">
           <div class="feature-icon">1</div>
           <h3>Create</h3>
           <p>Build or import assignments with points per question and attach an answer key. Import Pedalion worksheet metadata when available.</p>
         </article>
-
         <article class="feature-card">
           <div class="feature-icon">2</div>
           <h3>Capture</h3>
           <p>Upload photo or video files. Scantron-style bubble sheets can be reviewed before scoring.</p>
         </article>
-
         <article class="feature-card">
           <div class="feature-icon">3</div>
           <h3>Confirm</h3>
@@ -70,26 +59,22 @@
       </div>
     </section>
 
-    <!-- Integration section -->
     <section class="integration" aria-label="Ecosystem integration">
       <div class="section-header">
         <h2>Ecosystem integration</h2>
         <p>Skorz works within the Pacific Atlantic school management system.</p>
       </div>
-
       <div class="integration-grid">
         <article class="integration-card">
           <h3>PASMS</h3>
           <p>Connect a PASMS account from the Review page to sync confirmed grades and feedback into the PASMS workflow.</p>
           <a class="integration-link" href="review.html">Open PASMS sync</a>
         </article>
-
         <article class="integration-card">
           <h3>Pedalion</h3>
           <p>Import Pedalion worksheet JSON or load a worksheet pair in the desktop app to prefill assignment details.</p>
           <a class="integration-link" href="assignment-form.html">Import Pedalion worksheet</a>
         </article>
-
         <article class="integration-card">
           <h3>Web grading</h3>
           <p>Use this website to upload student work, review answers, and confirm grades. AI-assisted grading is available when configured.</p>
@@ -99,83 +84,31 @@
     </section>
   </main>
 
-  <!-- Unified fixed top-right claymorphic control dock (half size) -->
-<nav class="control-dock" aria-label="Control dock with color, language, and mode options">
-  <div class="dock-bg">
-    <div class="dock-inner">
-      <!-- Color row - 8 circular clay swatches -->
-      <div class="color-row" id="colorButtonRow" role="group" aria-label="Colors">
-        <div class="color-swatch active" data-theme-set="blue" title="Blue theme"></div>
-        <div class="color-swatch" data-theme-set="purple" title="Purple theme"></div>
-        <div class="color-swatch" data-theme-set="navy" title="Navy theme"></div>
-        <div class="color-swatch" data-theme-set="green" title="Green theme"></div>
-        <div class="color-swatch" data-theme-set="orange" title="Orange theme"></div>
-        <div class="color-swatch" data-theme-set="pink" title="Pink theme"></div>
-        <div class="color-swatch" data-theme-set="teal" title="Teal theme"></div>
-        <div class="color-swatch" data-theme-set="red" title="Red theme"></div>
-        <div class="color-swatch" data-theme-set="gold" title="Gold theme"></div>
-      </div>
-
-      <!-- Language row - 9 circular clay flags -->
-      <div class="lang-row" id="langButtonRow" role="group" aria-label="Language">
-        <button class="lang-btn active" data-lang-set="en" aria-label="English">
-          <span class="lang-flag">🇺🇸</span>
-          <span class="lang-short">EN</span>
-        </button>
-        <button class="lang-btn" data-lang-set="my" aria-label="Myanmar">
-          <span class="lang-flag">🇲🇲</span>
-          <span class="lang-short">MY</span>
-        </button>
-        <button class="lang-btn" data-lang-set="zh" aria-label="Chinese">
-          <span class="lang-flag">🇨🇳</span>
-          <span class="lang-short">ZH</span>
-        </button>
-        <button class="lang-btn" data-lang-set="vi" aria-label="Vietnamese">
-          <span class="lang-flag">🇻🇳</span>
-          <span class="lang-short">VI</span>
-        </button>
-        <button class="lang-btn" data-lang-set="th" aria-label="Thai">
-          <span class="lang-flag">🇹🇭</span>
-          <span class="lang-short">TH</span>
-        </button>
-        <button class="lang-btn" data-lang-set="km" aria-label="Khmer">
-          <span class="lang-flag">🇰🇭</span>
-          <span class="lang-short">KM</span>
-        </button>
-        <button class="lang-btn" data-lang-set="id" aria-label="Indonesia">
-          <span class="lang-flag">🇮🇩</span>
-          <span class="lang-short">ID</span>
-        </button>
-        <button class="lang-btn" data-lang-set="ja" aria-label="Japanese">
-          <span class="lang-flag">🇯🇵</span>
-          <span class="lang-short">JA</span>
-        </button>
-        <button class="lang-btn" data-lang-set="lo" aria-label="Lao">
-          <span class="lang-flag">🇱🇦</span>
-          <span class="lang-short">LO</span>
-        </button>
-      </div>
-
-      <!-- Dock actions: sign in/out button + mode toggle -->
-      <div class="dock-actions">
-        <!-- Sign in/out button - text changes based on login status -->
-        <button class="mode-btn" id="modeToggle" aria-label="Switch to dark mode" aria-pressed="false">
-          <span class="mode-icon">☾</span>
-          <span class="action-label">Dark</span>
-        </button>
-        <button class="logout-btn" id="loginBtn" aria-label="Log in to your account">
-          <span class="action-label">Log in</span>
-        </button>
-      </div>
-    </div>
-  </nav>
+  <!-- ============ PASMS EXACT COLOR/LANGUAGE DOCK ============ -->
+<div class="lang-color-btns" data-i18n-skip>
+ <div class="controls-dock">
+  <div class="controls-rows">
+   <div class="color-btn-row" id="colorButtonRow" role="group" aria-label="Colors"></div>
+   <div class="lang-btn-row" id="langButtonRow" role="group" aria-label="Language"></div>
+  </div>
+  <div class="dock-actions">
+   <button type="button" class="mode-toggle" id="modeToggle" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false">
+    <span class="mode-icon" aria-hidden="true">☾</span><span class="action-label">Dark</span>
+   </button>
+   <button type="button" class="logout-btn" id="logoutBtn" title="Log out of your account" aria-label="Log out of your account">
+    <span class="logout-icon" aria-hidden="true">↪</span><span class="action-label">Log out</span>
+   </button>
+  </div>
+ </div>
+ <div id="dockStatus" class="dock-status" role="status" aria-live="polite"></div>
+</div>
 
   <footer class="app-footer" aria-label="Legal and privacy">
     <div class="footer-content">
-      <a href="privacy.html">Privacy & local data</a>
-      <span class="footer-separator">|</span>
+      <a href="privacy.html">Privacy &amp; local data</a>
+      <span class="footer-separator" aria-hidden="true">|</span>
       <a href="terms.html">Terms</a>
-      <span class="footer-separator">|</span>
+      <span class="footer-separator" aria-hidden="true">|</span>
       <a href="cookies.html">Cookies</a>
     </div>
     <div class="footer-bottom">
