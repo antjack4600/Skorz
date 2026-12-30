@@ -45,9 +45,9 @@
   }
 
   function readPref(key, fallback, allowed = null) {
-    try { 
-      const value = localStorage.getItem(key); 
-      return value && (!allowed || allowed.includes(value)) ? value : fallback; 
+    try {
+      const value = localStorage.getItem(key);
+      return value && (!allowed || allowed.includes(value)) ? value : fallback;
     } catch { return fallback; }
   }
 
@@ -95,7 +95,7 @@
 
   function renderColorFace() {
     // Update color swatch active states
-    const swatches = document.querySelectorAll('.color-btn-row .swatch');
+    const swatches = document.querySelectorAll('.color-btn-row .color-swatch');
     swatches.forEach(swatch => {
       swatch.classList.toggle('active', swatch.getAttribute('data-theme-set') === currentTheme);
     });
@@ -142,25 +142,11 @@
 
   function renderColorRow() {
     if (!colorButtonRow) return;
-    // Clear existing buttons
-    colorButtonRow.innerHTML = '';
-    
-    // Create color buttons from THEMES array
-    THEMES.forEach(th => {
-      const swatch = document.createElement('button');
-      swatch.type = 'button';
-      swatch.className = 'swatch';
-      swatch.setAttribute('data-theme-set', th.id);
-      swatch.title = th.label;
-      swatch.setAttribute('aria-label', `${th.label} theme`);
-      swatch.setAttribute('aria-pressed', String(th.id === currentTheme));
-      
-      // Add click handler
-      swatch.addEventListener('click', () => {
-        applyColorTheme(swatch.dataset.themeSet, currentMode);
-      });
-      
-      colorButtonRow.appendChild(swatch);
+    // Clear existing buttons - but we have HTML, so just update states
+    // The HTML already has the color swatches, so this is mainly for state sync
+    const swatches = document.querySelectorAll('.color-btn-row .color-swatch');
+    swatches.forEach(swatch => {
+      swatch.classList.toggle('active', swatch.getAttribute('data-theme-set') === currentTheme);
     });
   }
 
@@ -179,41 +165,15 @@
     { id: 'lo', label: 'ລາວ', flag: '🇱🇦', short: 'LO' }
   ];
 
-  // Render language buttons
-  function renderLangList() {
-    if (!langList) return;
-    langList.innerHTML = '';
-    
-    LANGS.forEach(lang => {
-      const langBtn = document.createElement('button');
-      langBtn.type = 'button';
-      langBtn.className = 'lang-btn';
-      langBtn.setAttribute('data-lang-set', lang.id);
-      langBtn.setAttribute('aria-label', `${lang.label}`);
-      
-      // Build button content: flag emoji + short code
-      const flagSpan = document.createElement('span');
-      flagSpan.className = 'lang-option-flag';
-      flagSpan.textContent = lang.flag;
-      
-      const shortSpan = document.createElement('span');
-      shortSpan.className = 'lang-short';
-      shortSpan.textContent = lang.short;
-      
-      langBtn.appendChild(flagSpan);
-      langBtn.appendChild(shortSpan);
-      
-      // Add click handler
-      langBtn.addEventListener('click', () => {
-        setLang(lang.id);
-      });
-      
-      langList.appendChild(langBtn);
+  // Initialize language buttons on startup - update active states
+  function initLangList() {
+    const langBtns = document.querySelectorAll('.lang-btn-row .lang-btn');
+    langBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lang-set') === currentLang);
     });
   }
 
-  // Initialize language buttons on startup
-  renderLangList();
+  initLangList();
 
   // Add click handler for language buttons (document-level delegation)
   document.addEventListener('click', (ev) => {
@@ -226,7 +186,7 @@
       return;
     }
     
-    const swatch = target.closest('[data-theme-set].swatch');
+    const swatch = target.closest('[data-theme-set].color-swatch');
     if (swatch) {
       applyColorTheme(swatch.dataset.themeSet, currentMode);
       return;

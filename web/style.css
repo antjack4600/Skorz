@@ -115,7 +115,7 @@
 .lang-btn-row .lang-option:hover, .lang-btn-row .lang-option:focus-visible {
   background: #22344d; border-color: #9fd0ff;
 }
-.lang-btn-row .lang-option .lang-option-flag {
+.lang-btn-row .lang-btn .lang-option-flag {
   display: inline-block; transform-origin: 20% 50%; will-change: transform;
 }
 .lang-btn-row .lang-option:hover .lang-option-flag, .lang-btn-row .lang-option:focus-visible .lang-option-flag {
