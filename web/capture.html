@@ -9,10 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
   <script src="controls-init.js"></script>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
+  <a href="#main" class="skip-link" data-i18n="skip">Skip to main content</a>
   <div class="lang-color-btns" data-i18n-skip>
     <div class="controls-dock">
       <div class="controls-rows">
@@ -53,38 +54,38 @@
         <img class="brand-img" src="skorz_logo_light.svg" alt="Skorz logo" width="300" height="99">
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="assignment-form.html">Assignment</a>
-        <a href="capture.html" class="active" aria-current="page">Capture</a>
-        <a href="review.html">Review</a>
+        <a href="index.html" data-i18n="nav.home">Home</a>
+        <a href="assignment-form.html" data-i18n="nav.assignment">Assignment</a>
+        <a href="capture.html" class="active" aria-current="page" data-i18n="nav.capture">Capture</a>
+        <a href="review.html" data-i18n="nav.review">Review</a>
       </nav>
     </header>
 
     <main id="main" class="page-main" tabindex="-1">
       <section class="page-card">
         <div class="page-card-header">
-          <p class="eyebrow">Step 2</p>
-          <h1>Capture student work</h1>
+          <p class="eyebrow" data-i18n="cap.badge">Step 2 of 3</p>
+          <h1 data-i18n="cap.title">Capture student work</h1>
           <p class="page-lead">Select an assignment, name the student, and upload a photo or video to review.</p>
         </div>
         <form id="captureForm" class="form-grid" novalidate>
-          <label class="field"><span class="field-label">Student name</span><input id="studentName" name="studentName" type="text" class="input" placeholder="e.g. May Bhone Myat Zaw" autocomplete="off"></label>
-          <label class="field"><span class="field-label">Assignment</span><select id="assignmentSelect" name="assignmentSelect" class="input"><option value="">Select an assignment</option></select></label>
+          <label class="field"><span class="field-label" data-i18n="field.student">Student name</span><input id="studentName" name="studentName" type="text" class="input" placeholder="e.g. May Bhone Myat Zaw" autocomplete="off"></label>
+          <label class="field"><span class="field-label" data-i18n="cap.assignment">Assignment</span><select id="assignmentSelect" name="assignmentSelect" class="input"><option value="">Select an assignment</option></select></label>
           <div class="field field-full scantron-row">
             <label class="check-label"><input id="scantronMode" type="checkbox"> <span>This is a bubble-sheet scan</span></label>
             <a id="printScantronSheet" class="text-link" href="scantron-sheet.html" target="_blank" rel="noopener">Print bubble sheet</a>
           </div>
           <p id="scantronHint" class="field-help field-full">Upload a clear photo or video. For bubble sheets, keep the full sheet visible and flat.</p>
-          <label class="field field-full"><span class="field-label">Photo or video file</span><input id="mediaFile" name="mediaFile" type="file" class="input" accept="image/*,video/*" capture="environment"></label>
+          <label class="field field-full"><span class="field-label" data-i18n="cap.upload">Upload photo or video</span><input id="mediaFile" name="mediaFile" type="file" class="input" accept="image/*,video/*" capture="environment"></label>
           <div class="field field-full capture-tools">
-            <button type="button" id="takePhoto" class="button button-secondary button-small">Use camera photo</button>
-            <button type="button" id="recordVideo" class="button button-secondary button-small">Use video</button>
+            <button type="button" id="takePhoto" class="button button-secondary button-small" data-i18n="cap.useCamera">Use camera</button>
+            <button type="button" id="recordVideo" class="button button-secondary button-small" data-i18n="cap.startRec">Start recording</button>
           </div>
           <div id="preview" class="preview field-full" aria-live="polite"></div>
           <div id="message" class="message field-full" role="status" aria-live="polite"></div>
           <div class="form-actions field-full">
-            <a class="button button-ghost" href="assignment-form.html">Back</a>
-            <button type="submit" class="button button-primary">Save capture &amp; review</button>
+            <a class="button button-ghost" href="assignment-form.html" data-i18n="btn.back">Back</a>
+            <button type="submit" class="button button-primary" data-i18n="cap.save">Save &amp; go to review</button>
           </div>
         </form>
       </section>
@@ -92,11 +93,9 @@
 
     <footer class="app-footer" aria-label="Legal and privacy">
       <div class="footer-content">
-        <a href="privacy.html">Privacy &amp; local data</a>
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy &amp; local data</a>
         <span class="footer-separator" aria-hidden="true">|</span>
-        <a href="terms.html">Terms</a>
-        <span class="footer-separator" aria-hidden="true">|</span>
-        <span class="muted-note">Local-first. No tracking.</span>
+        <a href="terms.html" data-i18n="footer.terms">Terms</a>
       </div>
     </footer>
   </div>

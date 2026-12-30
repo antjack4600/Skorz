@@ -51,6 +51,8 @@
     render();
   }
 
+  function t(key) { return window.SkorzI18n?.t?.(currentLang, key) || null; }
+
   function render() {
     const isFile = window.location.protocol === 'file:';
     root.setAttribute('data-logo-mode', isFile ? 'img' : 'use');
@@ -76,16 +78,28 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    window.SkorzI18n?.apply?.(currentLang);
     const modeToggle = document.getElementById('modeToggle');
     if (modeToggle) {
       const dark = currentMode === 'dark';
       modeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      modeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-      modeToggle.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      const lightLabel = t('mode.light') || 'Light';
+      const darkLabel = t('mode.dark') || 'Dark';
+      const nextLabel = dark ? lightLabel : darkLabel;
+      modeToggle.setAttribute('aria-label', dark ? (t('mode.light') || 'Switch to light mode') : (t('mode.dark') || 'Switch to dark mode'));
+      modeToggle.setAttribute('title', dark ? (t('mode.light') || 'Switch to light mode') : (t('mode.dark') || 'Switch to dark mode'));
       const icon = modeToggle.querySelector('.mode-icon');
       const label = modeToggle.querySelector('.action-label');
       if (icon) icon.textContent = dark ? '☀️' : '☾';
-      if (label) label.textContent = dark ? 'Light' : 'Dark';
+      if (label) label.textContent = nextLabel;
+    }
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      const logoutLabel = t('logout') || 'Log out';
+      logoutBtn.setAttribute('aria-label', logoutLabel);
+      logoutBtn.setAttribute('title', logoutLabel);
+      const label = logoutBtn.querySelector('.action-label');
+      if (label) label.textContent = logoutLabel;
     }
   }
 
@@ -156,7 +170,7 @@
       } catch { /* ignore */ }
       const msg = document.getElementById('shellMessage') || document.getElementById('message');
       if (msg) {
-        msg.textContent = 'Logged out on this device.';
+        msg.textContent = (window.SkorzI18n?.t?.(currentLang, 'loggedOut')) || 'Logged out on this device.';
         msg.className = 'message info';
         msg.hidden = false;
         clearTimeout(msg._hideTimer);

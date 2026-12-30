@@ -9,10 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
   <script src="controls-init.js"></script>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
+  <a href="#main" class="skip-link" data-i18n="skip">Skip to main content</a>
   <div class="lang-color-btns" data-i18n-skip>
     <div class="controls-dock">
       <div class="controls-rows">
@@ -53,23 +54,23 @@
         <img class="brand-img" src="skorz_logo_light.svg" alt="Skorz logo" width="300" height="99">
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="assignment-form.html" class="active" aria-current="page">Assignment</a>
-        <a href="capture.html">Capture</a>
-        <a href="review.html">Review</a>
+        <a href="index.html" data-i18n="nav.home">Home</a>
+        <a href="assignment-form.html" class="active" aria-current="page" data-i18n="nav.assignment">Assignment</a>
+        <a href="capture.html" data-i18n="nav.capture">Capture</a>
+        <a href="review.html" data-i18n="nav.review">Review</a>
       </nav>
     </header>
 
     <main id="main" class="page-main" tabindex="-1">
       <section class="page-card">
         <div class="page-card-header">
-          <p class="eyebrow">Step 1</p>
-          <h1>Create assignment</h1>
-          <p class="page-lead">Set up the assignment details and answer key before capturing student work.</p>
+          <p class="eyebrow" data-i18n="asst.badge">Step 1 of 3</p>
+          <h1 data-i18n="asst.title">Create assignment</h1>
+          <p class="page-lead" data-i18n="asst.lead">Set up the assignment details and answer key before capturing student work.</p>
         </div>
         <form id="assignmentForm" class="form-grid" novalidate>
-          <label class="field"><span class="field-label">Assignment name</span><input id="assignmentName" name="assignmentName" type="text" class="input" placeholder="e.g. Math Quiz Chapter 4" autocomplete="off"></label>
-          <label class="field"><span class="field-label">Subject</span>
+          <label class="field"><span class="field-label" data-i18n="field.assignment">Assignment name</span><input id="assignmentName" name="assignmentName" type="text" class="input" placeholder="e.g. Math Quiz Chapter 4" data-i18n-placeholder="ph.assignment" autocomplete="off"></label>
+          <label class="field"><span class="field-label" data-i18n="field.subject">Subject</span>
             <select id="subject" name="subject" class="input">
               <option value="">Select subject</option>
               <option value="math">Math</option>
@@ -81,10 +82,10 @@
               <option value="other">Other</option>
             </select>
           </label>
-          <label class="field"><span class="field-label">Grade level</span><input id="gradeLevel" name="gradeLevel" type="text" class="input" placeholder="e.g. Grade 5"></label>
-          <label class="field"><span class="field-label">Total points possible</span><input id="totalPointsPossible" name="totalPointsPossible" type="number" min="1" class="input" placeholder="e.g. 10"></label>
+          <label class="field"><span class="field-label" data-i18n="field.gradeLevel">Grade level / class</span><input id="gradeLevel" name="gradeLevel" type="text" class="input" placeholder="e.g. Grade 5" data-i18n-placeholder="ph.gradeLevel"></label>
+          <label class="field"><span class="field-label" data-i18n="field.totalPoints">Total points possible</span><input id="totalPointsPossible" name="totalPointsPossible" type="number" min="1" class="input" placeholder="e.g. 10"></label>
           <label class="field"><span class="field-label">Worksheet ID (optional)</span><input id="worksheetId" name="worksheetId" type="text" class="input" placeholder="e.g. PED-MATH-k-001"></label>
-          <div class="field field-action"><span class="field-label">Pedalion lookup</span><button type="button" id="lookupWorksheetIdBtn" class="button button-secondary button-small">Look up worksheet</button></div>
+          <div class="field field-action"><span class="field-label">Pedalion lookup</span><button type="button" id="lookupWorksheetIdBtn" class="button button-secondary button-small" data-i18n="import.load">Load worksheet</button></div>
           <div id="worksheetInfo" class="worksheet-info field-full" hidden>
             <strong>Worksheet:</strong> <span id="worksheetSubject"></span> · <span id="worksheetPoints"></span> pts · <span id="worksheetTypes"></span>
           </div>
@@ -97,7 +98,7 @@
               <option value="pdf">PDF</option>
             </select>
           </label>
-          <label class="field field-full" id="answerKeyTextLabel"><span class="field-label">Answer key / notes</span><textarea id="answerKeyText" name="answerKeyText" class="input textarea" rows="4" placeholder="Enter answer key or grading notes"></textarea></label>
+          <label class="field field-full" id="answerKeyTextLabel"><span class="field-label" data-i18n="ans.title">Answer key</span><textarea id="answerKeyText" name="answerKeyText" class="input textarea" rows="4" placeholder="Enter answer key or grading notes" data-i18n-placeholder="ph.notes"></textarea></label>
           <div class="field field-full">
             <span class="field-label">Answer key file (optional)</span>
             <input id="answerKeyFile" name="answerKeyFile" type="file" class="input" accept="image/*,application/pdf">
@@ -107,24 +108,24 @@
           <div class="field field-full">
             <div class="field-row">
               <span class="field-label">Points per question</span>
-              <button type="button" id="addQuestion" class="button button-secondary button-small">Add question</button>
+              <button type="button" id="addQuestion" class="button button-secondary button-small" data-i18n="ans.add">Add question</button>
             </div>
             <div id="pointsList" class="points-list" aria-live="polite"></div>
           </div>
 
           <div class="field field-full">
-            <span class="field-label">Import Pedalion worksheet (optional)</span>
+            <span class="field-label" data-i18n="import.title">Import from Pedalion (optional)</span>
             <div class="capture-tools">
               <input id="pedalionFile" type="file" class="input" accept="application/json,.json">
-              <button type="button" id="importPedalionBtn" class="button button-secondary button-small">Import</button>
+              <button type="button" id="importPedalionBtn" class="button button-secondary button-small" data-i18n="import.load">Load worksheet</button>
             </div>
             <p id="pedalionStatus" class="field-help" aria-live="polite"></p>
           </div>
 
           <div id="message" class="message field-full" role="status" aria-live="polite"></div>
           <div class="form-actions field-full">
-            <a class="button button-ghost" href="index.html">Cancel</a>
-            <button type="submit" class="button button-primary">Save assignment</button>
+            <a class="button button-ghost" href="index.html" data-i18n="btn.cancel">Cancel</a>
+            <button type="submit" class="button button-primary" data-i18n="save.next">Save &amp; go to capture</button>
           </div>
         </form>
       </section>
@@ -132,11 +133,9 @@
 
     <footer class="app-footer" aria-label="Legal and privacy">
       <div class="footer-content">
-        <a href="privacy.html">Privacy &amp; local data</a>
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy &amp; local data</a>
         <span class="footer-separator" aria-hidden="true">|</span>
-        <a href="terms.html">Terms</a>
-        <span class="footer-separator" aria-hidden="true">|</span>
-        <span class="muted-note">Local-first. No tracking.</span>
+        <a href="terms.html" data-i18n="footer.terms">Terms</a>
       </div>
     </footer>
   </div>

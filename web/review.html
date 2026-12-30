@@ -9,10 +9,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
   <script src="controls-init.js"></script>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to main content</a>
+  <a href="#main" class="skip-link" data-i18n="skip">Skip to main content</a>
   <div class="lang-color-btns" data-i18n-skip>
     <div class="controls-dock">
       <div class="controls-rows">
@@ -59,10 +60,10 @@
         <img class="brand-img" src="skorz_logo_light.svg" alt="Skorz logo" width="300" height="99">
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-          <a href="index.html">Home</a>
-          <a href="assignment-form.html">Assignment</a>
-          <a href="capture.html">Capture</a>
-          <a href="review.html" class="active" aria-current="page">Review</a>
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="assignment-form.html" data-i18n="nav.assignment">Assignment</a>
+          <a href="capture.html" data-i18n="nav.capture">Capture</a>
+          <a href="review.html" class="active" aria-current="page" data-i18n="nav.review">Review</a>
       </nav>
     </header>
 
@@ -70,24 +71,24 @@
 
       <section class="page-card page-card-wide">
         <div class="page-card-header">
-          <p class="eyebrow">Step 3</p>
-          <h1>Review &amp; confirm grade</h1>
-          <p class="page-lead">Nothing is scored until you confirm. Review the proposed result, adjust answers, then save.</p>
+          <p class="eyebrow" data-i18n="rev.badge">Step 3 of 3</p>
+          <h1 data-i18n="rev.title">Review &amp; confirm</h1>
+          <p class="page-lead" data-i18n="rev.lead">Nothing is scored until you confirm. Review the proposed result, adjust answers, then save.</p>
         </div>
-        <div id="loading" class="message" role="status" aria-live="polite">Loading review…</div>
+        <div id="loading" class="message" role="status" aria-live="polite" data-i18n="rev.loading">Loading review…</div>
         <div id="gradingModeNotice" class="notice" hidden></div>
         <form id="reviewForm" class="review-layout" novalidate>
           <div class="review-meta">
-            <div class="meta-item"><span class="meta-label">Student</span><strong id="reviewStudentName">—</strong></div>
-            <div class="meta-item"><span class="meta-label">Assignment</span><strong id="reviewAssignmentName">—</strong></div>
-            <div class="meta-item"><span class="meta-label">Subject</span><strong id="reviewSubject">—</strong></div>
-            <div class="meta-item"><span class="meta-label">Grade level</span><strong id="reviewGradeLevel">—</strong></div>
-            <div class="meta-item"><span class="meta-label">Date</span><strong id="reviewDate">—</strong></div>
+            <div class="meta-item"><span class="meta-label" data-i18n="rev.student">Student</span><strong id="reviewStudentName">—</strong></div>
+            <div class="meta-item"><span class="meta-label" data-i18n="rev.assignment">Assignment</span><strong id="reviewAssignmentName">—</strong></div>
+            <div class="meta-item"><span class="meta-label" data-i18n="rev.subject">Subject</span><strong id="reviewSubject">—</strong></div>
+            <div class="meta-item"><span class="meta-label" data-i18n="rev.gradeLevel">Grade level</span><strong id="reviewGradeLevel">—</strong></div>
+            <div class="meta-item"><span class="meta-label" data-i18n="rev.date">Date</span><strong id="reviewDate">—</strong></div>
           </div>
           <div class="review-panels">
             <div class="review-panel">
               <h2 class="panel-title">Captured work</h2>
-              <div id="workPreview" class="work-preview">No capture loaded.</div>
+              <div id="workPreview" class="work-preview" data-i18n="rev.noCapture">No capture loaded.</div>
               <div id="answerKeyPreview" class="answer-key-preview"></div>
             </div>
             <div class="review-panel">
@@ -96,18 +97,18 @@
                 <div class="score-main"><span id="reviewScoreDisplay">0 / 0</span></div>
                 <div class="score-sub"><span id="reviewPercent">0%</span> · <span id="reviewLetter">—</span> · <span id="reviewPassed">—</span></div>
               </div>
-              <label class="field"><span class="field-label">Confirmed score</span><input id="confirmedScore" type="number" min="0" step="any" class="input" value="0"></label>
-              <label class="field"><span class="field-label">Teacher name</span><input id="teacherName" type="text" class="input" placeholder="Your name"></label>
-              <label class="field"><span class="field-label">Teacher comment</span><textarea id="teacherComment" class="input textarea" rows="3" placeholder="Optional comment"></textarea></label>
+              <label class="field"><span class="field-label" data-i18n="rev.confirmedScore">Confirmed score</span><input id="confirmedScore" type="number" min="0" step="any" class="input" value="0"></label>
+              <label class="field"><span class="field-label" data-i18n="rev.teacherName">Teacher name</span><input id="teacherName" type="text" class="input" placeholder="Your name"></label>
+              <label class="field"><span class="field-label" data-i18n="rev.teacherComment">Teacher comment</span><textarea id="teacherComment" class="input textarea" rows="3" placeholder="Optional comment"></textarea></label>
             </div>
           </div>
           <div class="review-panel">
             <div class="panel-title-row">
               <h2 class="panel-title">Question breakdown</h2>
               <div class="panel-tools">
-                <button type="button" id="aiGradeBtn" class="button button-secondary button-small">AI grade</button>
-                <button type="button" id="aiWritingGradeBtn" class="button button-secondary button-small">AI writing</button>
-                <button type="button" id="aiOpenMathGradeBtn" class="button button-secondary button-small">AI open math</button>
+                <button type="button" id="aiGradeBtn" class="button button-secondary button-small" data-i18n="rev.aiGrade">AI grade</button>
+                <button type="button" id="aiWritingGradeBtn" class="button button-secondary button-small" data-i18n="rev.aiWriting">AI writing</button>
+                <button type="button" id="aiOpenMathGradeBtn" class="button button-secondary button-small" data-i18n="rev.aiOpenMath">AI open math</button>
               </div>
             </div>
             <div id="needsReviewSummary" class="notice" hidden></div>
@@ -116,11 +117,11 @@
           </div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
           <div class="form-actions">
-            <button type="button" id="exportEmail" class="button button-secondary button-small">Export email (stub)</button>
-            <button type="button" id="exportSms" class="button button-secondary button-small">Export SMS (stub)</button>
+            <button type="button" id="exportEmail" class="button button-secondary button-small" data-i18n="rev.exportEmail">Export email (stub)</button>
+            <button type="button" id="exportSms" class="button button-secondary button-small" data-i18n="rev.exportSms">Export SMS (stub)</button>
             <span class="spacer"></span>
-            <a class="button button-ghost" href="capture.html">Back</a>
-            <button type="submit" class="button button-primary">Confirm &amp; save</button>
+            <a class="button button-ghost" href="capture.html" data-i18n="btn.back">Back</a>
+            <button type="submit" class="button button-primary" data-i18n="rev.confirmSave">Confirm &amp; save</button>
           </div>
         </form>
       </section>
@@ -129,11 +130,9 @@
 
     <footer class="app-footer" aria-label="Legal and privacy">
       <div class="footer-content">
-        <a href="privacy.html">Privacy &amp; local data</a>
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy &amp; local data</a>
         <span class="footer-separator" aria-hidden="true">|</span>
-        <a href="terms.html">Terms</a>
-        <span class="footer-separator" aria-hidden="true">|</span>
-        <span class="muted-note">Local-first. No tracking.</span>
+        <a href="terms.html" data-i18n="footer.terms">Terms</a>
       </div>
     </footer>
   </div>

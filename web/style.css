@@ -98,7 +98,7 @@ html[data-logo-mode="img"] .brand-svg { display: none; }
 html[data-logo-mode="img"] .brand-img { display: block; }
 .brand-title { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
 
-.main-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.main-nav { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
 .main-nav a {
   padding: 10px 12px; border-radius: 10px; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600;
   text-decoration: none; border: 1px solid transparent; transition: background var(--transition), color var(--transition), border-color var(--transition);
@@ -136,9 +136,10 @@ html[data-logo-mode="img"] .brand-img { display: block; }
 .step-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
 .step-list li { display: flex; gap: 14px; align-items: flex-start; }
 .step-num {
-  width: 32px; height: 32px; border-radius: 10px; flex: 0 0 32px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--brand-primary) 14%, var(--bg-soft)); color: var(--brand-primary); font-weight: 800;
+  width: 32px; height: 32px; min-width: 32px; border-radius: 10px; flex: 0 0 32px;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--brand-primary) 14%, var(--bg-soft)); color: var(--brand-primary);
+  font-weight: 800; font-size: 0.95rem; line-height: 1; text-align: center;
 }
 .step-list strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 2px; }
 .step-list span { display: block; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.6; }
