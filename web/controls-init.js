@@ -1,205 +1,178 @@
 /**
- * PASMS Exact Color & Language Button Implementation for Skorz
- * Replicates PASMS renderer.js color/button logic exactly
- * Handles color themes, language selection, dark mode, and persistence
+ * Skorz control dock behavior: color theme, language, dark/light mode.
+ * Persists to localStorage and (when available) window.sms UI prefs.
  */
-
 (function () {
-  // ==================== THEMES & CONSTANTS ====================
-  const THEMES = [
-    { id: 'blue', label: 'Blue', color: '#168BE8' },
-    { id: 'purple', label: 'Purple', color: '#7025CE' },
-    { id: 'navy', label: 'Navy', color: '#101F55' },
-    { id: 'green', label: 'Green', color: '#55B65D' },
-    { id: 'orange', label: 'Orange', color: '#FF851B' },
-    { id: 'pink', label: 'Pink', color: '#E44785' },
-    { id: 'teal', label: 'Teal', color: '#0C9A8B' },
-    { id: 'red', label: 'Red', color: '#D94A4A' }
-  ];
+  'use strict';
 
+  const THEMES = ['blue', 'purple', 'navy', 'green', 'orange', 'pink', 'teal', 'red', 'gold'];
+  const LANGS = ['en', 'my', 'zh', 'vi', 'th', 'km', 'id', 'ja', 'lo'];
   const THEME_KEY = 'pasms-theme';
   const MODE_KEY = 'pasms-mode';
-  const DEFAULT_THEME = 'blue';
-  const DEFAULT_MODE = 'light';
+  const LANG_KEY = 'pasms-lang';
+  const DEFAULT_THEME = 'purple';
+  const DEFAULT_MODE = 'dark';
+  const DEFAULT_LANG = 'en';
 
   const root = document.documentElement;
-  const colorButtonRow = document.querySelector('#colorButtonRow');
-  const langList = document.querySelector('#langButtonRow');
-  const modeToggle = document.querySelector('#modeToggle');
 
-  let currentTheme = DEFAULT_THEME;
-  let currentMode = DEFAULT_MODE;
-  let currentLang = 'en';
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* ignore */ }
+  }
 
-  // ==================== STORAGE UTILITIES ====================
+  function readPref(key, fallback, allowed) {
+    const value = safeGet(key);
+    return value && allowed.includes(value) ? value : fallback;
+  }
 
   function writePref(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* preference remains in-memory */ }
+    safeSet(key, value);
     try {
       const patch = {};
       if (key === THEME_KEY) patch.theme = value;
       if (key === MODE_KEY) patch.mode = value;
-      if (key === 'pasms-lang') patch.lang = value;
+      if (key === LANG_KEY) patch.lang = value;
       if (Object.keys(patch).length) window.sms?.setUiPrefs?.(patch)?.catch?.(() => {});
-    } catch { /* localStorage persistence remains */ }
+    } catch { /* local persistence remains */ }
   }
 
-  function readPref(key, fallback, allowed = null) {
-    try {
-      const value = localStorage.getItem(key);
-      return value && (!allowed || allowed.includes(value)) ? value : fallback;
-    } catch { return fallback; }
+  let currentTheme = readPref(THEME_KEY, DEFAULT_THEME, THEMES);
+  let currentMode = readPref(MODE_KEY, DEFAULT_MODE, ['light', 'dark']);
+  let currentLang = readPref(LANG_KEY, DEFAULT_LANG, LANGS);
+
+  function applyState() {
+    root.setAttribute('data-theme', currentTheme);
+    root.setAttribute('data-mode', currentMode);
+    root.lang = currentLang;
+    root.style.colorScheme = currentMode;
+    render();
+  }
+
+  function render() {
+    const isFile = window.location.protocol === 'file:';
+    root.setAttribute('data-logo-mode', isFile ? 'img' : 'use');
+    document.querySelectorAll('.brand-svg use').forEach((use) => {
+      if (isFile) {
+        if (!use.dataset.logoHref) use.dataset.logoHref = use.getAttribute('href') || 'skorz_logo.svg#icon';
+        use.removeAttribute('href');
+      } else if (use.dataset.logoHref) {
+        use.setAttribute('href', use.dataset.logoHref);
+      }
+    });
+    document.querySelectorAll('.brand-img').forEach((img) => {
+      const next = currentMode === 'dark' ? 'skorz_logo_light.svg' : 'skorz_logo.svg';
+      if (!img.getAttribute('src') || !img.getAttribute('src').endsWith(next)) img.setAttribute('src', next);
+    });
+    document.querySelectorAll('.color-btn-row .swatch[data-theme-set]').forEach((btn) => {
+      const active = btn.getAttribute('data-theme-set') === currentTheme;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.lang-btn-row .lang-btn[data-lang-set]').forEach((btn) => {
+      const active = btn.getAttribute('data-lang-set') === currentLang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const modeToggle = document.getElementById('modeToggle');
+    if (modeToggle) {
+      const dark = currentMode === 'dark';
+      modeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      modeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      modeToggle.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      const icon = modeToggle.querySelector('.mode-icon');
+      const label = modeToggle.querySelector('.action-label');
+      if (icon) icon.textContent = dark ? '☀️' : '☾';
+      if (label) label.textContent = dark ? 'Light' : 'Dark';
+    }
+  }
+
+  function setTheme(theme) {
+    if (!THEMES.includes(theme)) return;
+    currentTheme = theme;
+    root.setAttribute('data-theme', currentTheme);
+    writePref(THEME_KEY, currentTheme);
+    render();
+  }
+
+  function setLang(lang) {
+    if (!LANGS.includes(lang)) return;
+    currentLang = lang;
+    root.lang = currentLang;
+    writePref(LANG_KEY, currentLang);
+    render();
+  }
+
+  function toggleMode() {
+    currentMode = currentMode === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-mode', currentMode);
+    root.style.colorScheme = currentMode;
+    writePref(MODE_KEY, currentMode);
+    render();
   }
 
   async function loadStoredUiPrefs() {
     try {
       const prefs = await window.sms?.getUiPrefs?.();
       if (!prefs || typeof prefs !== 'object') return;
-      if (typeof prefs.theme === 'string') { try { localStorage.setItem(THEME_KEY, prefs.theme); } catch {} }
-      if (typeof prefs.mode === 'string') { try { localStorage.setItem(MODE_KEY, prefs.mode); } catch {} }
-      if (typeof prefs.lang === 'string') { try { localStorage.setItem('pasms-lang', prefs.lang); } catch {} }
-    } catch { /* keep localStorage values */ }
+      if (THEMES.includes(prefs.theme)) { currentTheme = prefs.theme; safeSet(THEME_KEY, prefs.theme); }
+      if (['light', 'dark'].includes(prefs.mode)) { currentMode = prefs.mode; safeSet(MODE_KEY, prefs.mode); }
+      if (LANGS.includes(prefs.lang)) { currentLang = prefs.lang; safeSet(LANG_KEY, prefs.lang); }
+    } catch { /* ignore */ }
   }
 
-  function applySavedColor() {
-    currentTheme = readPref(THEME_KEY, DEFAULT_THEME, THEMES.map((th) => th.id));
-    currentMode = readPref(MODE_KEY, DEFAULT_MODE, ['light', 'dark']);
-    root.setAttribute('data-theme', currentTheme);
-    root.setAttribute('data-mode', currentMode);
-    renderColorFace();
-  }
-
-  function applyColorTheme(themeId, mode = currentMode) {
-    currentTheme = THEMES.some((th) => th.id === themeId) ? themeId : DEFAULT_THEME;
-    currentMode = mode === 'dark' ? 'dark' : 'light';
-    root.setAttribute('data-theme', currentTheme);
-    root.setAttribute('data-mode', currentMode);
-    writePref(THEME_KEY, currentTheme);
-    writePref(MODE_KEY, currentMode);
-    renderColorFace();
-    return { theme: currentTheme, mode: currentMode };
-  }
-
-  function setLang(lang) {
-    currentLang = LANGS.some((l) => l.id === lang) ? lang : 'en';
-    root.lang = currentLang;
-    writePref('pasms-lang', currentLang);
-    renderLanguageFace();
-    return currentLang;
-  }
-
-  function restoreLang() {
-    const saved = readPref('pasms-lang', 'en', LANGS.map((l) => l.id));
-    return saved;
-  }
-
-  function renderColorFace() {
-    // Update color swatch active states
-    const swatches = document.querySelectorAll('.color-btn-row .color-swatch');
-    swatches.forEach(swatch => {
-      swatch.classList.toggle('active', swatch.getAttribute('data-theme-set') === currentTheme);
-    });
-    
-    // Update mode toggle state
-    if (modeToggle) {
-      modeToggle.setAttribute('aria-pressed', currentMode === 'dark');
-    }
-    
-    // Update language button active states
-    const langBtns = document.querySelectorAll('.lang-btn-row .lang-btn');
-    langBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-lang-set') === currentLang);
-    });
-  }
-
-  function renderLanguageFace() {
-    const langBtns = document.querySelectorAll('.lang-btn-row .lang-btn');
-    langBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-lang-set') === currentLang);
-    });
-  }
-
-  // ==================== INITIALIZATION ====================
-
-  try {
-    // Load stored preferences on startup
-    await loadStoredUiPrefs();
-    applySavedColor();
-    currentLang = restoreLang();
-    renderColorRow();
-    renderLanguageFace();
-    renderColorFace();
-  } catch (e) {
-    // Fallback gracefully if storage is restricted
-    try {
-      root.setAttribute('data-theme', DEFAULT_THEME);
-      root.setAttribute('data-mode', DEFAULT_MODE);
-      root.lang = 'en';
-    } catch (e2) {}
-  }
-
-  // ==================== RENDER COLOR ROW ====================
-
-  function renderColorRow() {
-    if (!colorButtonRow) return;
-    // Clear existing buttons - but we have HTML, so just update states
-    // The HTML already has the color swatches, so this is mainly for state sync
-    const swatches = document.querySelectorAll('.color-btn-row .color-swatch');
-    swatches.forEach(swatch => {
-      swatch.classList.toggle('active', swatch.getAttribute('data-theme-set') === currentTheme);
-    });
-  }
-
-  // ==================== LANGUAGE BUTTONS ====================
-
-  // LANGS array - 9 languages with scripts
-  const LANGS = [
-    { id: 'en', label: 'English', flag: '🇺🇸', short: 'EN' },
-    { id: 'my', label: 'မြန်မာ', flag: '🇲🇲', short: 'MY' },
-    { id: 'zh', label: '中文', flag: '🇨🇳', short: 'ZH' },
-    { id: 'vi', label: 'Tiếng Việt', flag: '🇻🇳', short: 'VI' },
-    { id: 'th', label: 'ไทย', flag: '🇹🇭', short: 'TH' },
-    { id: 'km', label: 'ខ្មែរ', flag: '🇰🇭', short: 'KM' },
-    { id: 'id', label: 'Indonesia', flag: '🇮🇩', short: 'ID' },
-    { id: 'ja', label: '日本語', flag: '🇯🇵', short: 'JA' },
-    { id: 'lo', label: 'ລາວ', flag: '🇱🇦', short: 'LO' }
-  ];
-
-  // Initialize language buttons on startup - update active states
-  function initLangList() {
-    const langBtns = document.querySelectorAll('.lang-btn-row .lang-btn');
-    langBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-lang-set') === currentLang);
-    });
-  }
-
-  initLangList();
-
-  // Add click handler for language buttons (document-level delegation)
   document.addEventListener('click', (ev) => {
-    const target = ev.target;
-    if (!target || !target.closest) return;
-    
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+
+    const swatch = target.closest('[data-theme-set]');
+    if (swatch) {
+      setTheme(swatch.getAttribute('data-theme-set'));
+      return;
+    }
     const langBtn = target.closest('[data-lang-set]');
     if (langBtn) {
-      setLang(langBtn.dataset.langSet);
+      setLang(langBtn.getAttribute('data-lang-set'));
       return;
     }
-    
-    const swatch = target.closest('[data-theme-set].color-swatch');
-    if (swatch) {
-      applyColorTheme(swatch.dataset.themeSet, currentMode);
-      return;
-    }
-    
-    const modeBtn = target.closest('.mode-toggle');
+    const modeBtn = target.closest('#modeToggle');
     if (modeBtn) {
-      currentMode = currentMode === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-mode', currentMode);
-      modeToggle.setAttribute('aria-pressed', currentMode === 'dark');
-      writePref(MODE_KEY, currentMode);
-      renderColorFace();
+      toggleMode();
       return;
+    }
+    const logoutBtn = target.closest('#logoutBtn');
+    if (logoutBtn) {
+      ev.preventDefault();
+      try {
+        if (window.sms?.logout) {
+          window.sms.logout().catch(() => {});
+        }
+      } catch { /* ignore */ }
+      try {
+        localStorage.removeItem('pasms-user');
+        sessionStorage.clear();
+      } catch { /* ignore */ }
+      const msg = document.getElementById('shellMessage') || document.getElementById('message');
+      if (msg) {
+        msg.textContent = 'Logged out on this device.';
+        msg.className = 'message info';
+        msg.hidden = false;
+        clearTimeout(msg._hideTimer);
+        msg._hideTimer = setTimeout(() => { msg.hidden = true; }, 4000);
+      } else {
+        window.location.href = 'index.html';
+      }
     }
   });
+
+  window.__skorzControlsInit = true;
+  // Apply immediately (script is in head) then hydrate async prefs.
+  applyState();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { applyState(); loadStoredUiPrefs().then(applyState); }, { once: true });
+  } else {
+    loadStoredUiPrefs().then(applyState);
+  }
 })();

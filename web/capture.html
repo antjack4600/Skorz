@@ -1,81 +1,106 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="purple" data-mode="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <title>Skorz — Capture Student Work</title>
+  <meta name="description" content="Capture student work for Skorz grading.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
-  <script src="controls-init.js"></script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="controls-init.js"></script>
 </head>
 <body>
-  <!-- Skip link for accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
-
-  <main id="main" tabindex="-1">
-    <!-- Claymorphic header -->
-    <header class="clay-header" style="width: 100%; margin: 0 auto; padding: 1rem 1rem 0;">
-      <div class="header-inner" style="max-width: 1200px; margin: 0 auto;">
-        <div class="brand" style="display: flex; align-items: center; gap: 0.75rem;">
-          <svg class="brand-svg" viewBox="0 0 1200 420" role="img" aria-label="Skorz logo">
-            <use href="skorz_logo.svg#icon"></use>
-          </svg>
-          <span class="brand-title">Skorz</span>
+  <div class="lang-color-btns" data-i18n-skip>
+    <div class="controls-dock">
+      <div class="controls-rows">
+        <div class="color-btn-row" id="colorButtonRow" role="group" aria-label="Color theme">
+          <button type="button" class="swatch" data-theme-set="blue" title="Blue theme" aria-label="Blue theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="purple" title="Purple theme" aria-label="Purple theme" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-theme-set="navy" title="Navy theme" aria-label="Navy theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="green" title="Green theme" aria-label="Green theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="orange" title="Orange theme" aria-label="Orange theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="pink" title="Pink theme" aria-label="Pink theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="teal" title="Teal theme" aria-label="Teal theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="red" title="Red theme" aria-label="Red theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="gold" title="Gold theme" aria-label="Gold theme" aria-pressed="false"></button>
         </div>
-        <nav aria-label="Main navigation">
-          <a href="index.html" style="margin-left: 1rem; color: var(--muted); font-size: 0.875rem; text-decoration: none;">Home</a>
-          <a href="assignment-form.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none;">Assignment</a>
-          <a href="capture.html" style="margin-left: 1rem; color: var(--ink); font-weight: 600; text-decoration: none; aria-current="page">Capture</a>
-          <a href="review.html" style="margin-left: 1rem; color: var(--muted); text-decoration: none;">Review</a>
-        </nav>
+        <div class="lang-btn-row" id="langButtonRow" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang-set="en" aria-label="English" aria-pressed="true"><span class="lang-option-flag">🇺🇸</span><span class="lang-short">EN</span></button>
+          <button type="button" class="lang-btn" data-lang-set="my" aria-label="Myanmar" aria-pressed="false"><span class="lang-option-flag">🇲🇲</span><span class="lang-short">MY</span></button>
+          <button type="button" class="lang-btn" data-lang-set="zh" aria-label="Chinese" aria-pressed="false"><span class="lang-option-flag">🇨🇳</span><span class="lang-short">ZH</span></button>
+          <button type="button" class="lang-btn" data-lang-set="vi" aria-label="Vietnamese" aria-pressed="false"><span class="lang-option-flag">🇻🇳</span><span class="lang-short">VI</span></button>
+          <button type="button" class="lang-btn" data-lang-set="th" aria-label="Thai" aria-pressed="false"><span class="lang-option-flag">🇹🇭</span><span class="lang-short">TH</span></button>
+          <button type="button" class="lang-btn" data-lang-set="km" aria-label="Khmer" aria-pressed="false"><span class="lang-option-flag">🇰🇭</span><span class="lang-short">KM</span></button>
+          <button type="button" class="lang-btn" data-lang-set="id" aria-label="Indonesian" aria-pressed="false"><span class="lang-option-flag">🇮🇩</span><span class="lang-short">ID</span></button>
+          <button type="button" class="lang-btn" data-lang-set="ja" aria-label="Japanese" aria-pressed="false"><span class="lang-option-flag">🇯🇵</span><span class="lang-short">JA</span></button>
+          <button type="button" class="lang-btn" data-lang-set="lo" aria-label="Lao" aria-pressed="false"><span class="lang-option-flag">🇱🇦</span><span class="lang-short">LO</span></button>
+        </div>
       </div>
+      <div class="dock-actions">
+        <button type="button" class="mode-toggle" id="modeToggle" title="Switch color mode" aria-label="Switch to light mode" aria-pressed="true"><span class="mode-icon" aria-hidden="true">☀️</span><span class="action-label">Light</span></button>
+        <button type="button" class="logout-btn" id="logoutBtn" title="Log out" aria-label="Log out"><span class="logout-icon" aria-hidden="true">↪</span><span class="action-label">Log out</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="app-shell">
+    <div id="shellMessage" class="message shell-message" role="status" aria-live="polite" hidden></div>
+    <header class="app-header">
+      <a class="brand" href="index.html" aria-label="Skorz home">
+        <svg class="brand-svg" viewBox="0 0 1400 460" role="img" aria-label="Skorz logo"><use href="skorz_logo.svg#icon"></use></svg>
+        <img class="brand-img" src="skorz_logo_light.svg" alt="Skorz logo" width="300" height="99">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="assignment-form.html">Assignment</a>
+        <a href="capture.html" class="active" aria-current="page">Capture</a>
+        <a href="review.html">Review</a>
+      </nav>
     </header>
 
-    <main id="main" tabindex="-1">
-      <div class="clay-card" style="max-width: 800px; margin: 2rem auto; padding: 2rem;">
-        <fieldset>
-          <legend style="font-size: 1.25rem; color: var(--ink);">Capture Student Work</legend>
-          
-          <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Student Name</label>
-            <input type="text" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" placeholder="e.g. May Bhone Myat Zaw">
+    <main id="main" class="page-main" tabindex="-1">
+      <section class="page-card">
+        <div class="page-card-header">
+          <p class="eyebrow">Step 2</p>
+          <h1>Capture student work</h1>
+          <p class="page-lead">Select an assignment, name the student, and upload a photo or video to review.</p>
+        </div>
+        <form id="captureForm" class="form-grid" novalidate>
+          <label class="field"><span class="field-label">Student name</span><input id="studentName" name="studentName" type="text" class="input" placeholder="e.g. May Bhone Myat Zaw" autocomplete="off"></label>
+          <label class="field"><span class="field-label">Assignment</span><select id="assignmentSelect" name="assignmentSelect" class="input"><option value="">Select an assignment</option></select></label>
+          <div class="field field-full scantron-row">
+            <label class="check-label"><input id="scantronMode" type="checkbox"> <span>This is a bubble-sheet scan</span></label>
+            <a id="printScantronSheet" class="text-link" href="scantron-sheet.html" target="_blank" rel="noopener">Print bubble sheet</a>
           </div>
-          
-          <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Student ID (optional)</label>
-            <input type="text" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;" placeholder="e.g. S-2024-001">
+          <p id="scantronHint" class="field-help field-full">Upload a clear photo or video. For bubble sheets, keep the full sheet visible and flat.</p>
+          <label class="field field-full"><span class="field-label">Photo or video file</span><input id="mediaFile" name="mediaFile" type="file" class="input" accept="image/*,video/*" capture="environment"></label>
+          <div class="field field-full capture-tools">
+            <button type="button" id="takePhoto" class="button button-secondary button-small">Use camera photo</button>
+            <button type="button" id="recordVideo" class="button button-secondary button-small">Use video</button>
           </div>
-          
-          <div style="margin-bottom: 1rem;">
-            <label style="display: block; font-size: 0.875rem; margin-bottom: 0.25rem; color: var(--muted);">Select File</label>
-            <input type="file" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--card); color: var(--ink); font-size: 1rem;">
-            <p style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">Supported: JPG, PNG, MP4 under 50MB</p>
+          <div id="preview" class="preview field-full" aria-live="polite"></div>
+          <div id="message" class="message field-full" role="status" aria-live="polite"></div>
+          <div class="form-actions field-full">
+            <a class="button button-ghost" href="assignment-form.html">Back</a>
+            <button type="submit" class="button button-primary">Save capture &amp; review</button>
           </div>
-          
-          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
-            <button type="button" style="background: var(--danger); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Cancel</button>
-            <button type="submit" style="background: var(--brand-accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: var(--radius-xs); font-weight: 600; font-size: 0.875rem; cursor: pointer; box-shadow: var(--shadow-sm);">Capture work</button>
-          </div>
-        </fieldset>
-      </div>
+        </form>
+      </section>
     </main>
-  </main>
 
-  <footer class="app-footer" style="margin-top: 2rem;">
-    <div class="footer-content" style="justify-content: center;">
-      <a href="privacy.html">Privacy & local data</a>
-      <span class="footer-separator">|</span>
-      <a href="terms.html">Terms</a>
-      <span class="footer-separator">|</span>
-      <a href="cookies.html">Cookies</a>
-    </div>
-    <div class="footer-bottom">
-      <span class="muted-note">Local-first. No tracking.</span>
-    </div>
-  </footer>
-
+    <footer class="app-footer" aria-label="Legal and privacy">
+      <div class="footer-content">
+        <a href="privacy.html">Privacy &amp; local data</a>
+        <span class="footer-separator" aria-hidden="true">|</span>
+        <a href="terms.html">Terms</a>
+        <span class="footer-separator" aria-hidden="true">|</span>
+        <span class="muted-note">Local-first. No tracking.</span>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="capture.js"></script>
   <script src="ui-shell.js" defer></script>
 </body>
 </html>
