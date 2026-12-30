@@ -243,7 +243,8 @@ function updateNeedsReviewSummary() {
  */
 function updateScoreDisplay() {
   updateNeedsReviewSummary();
-  const pointsPossible = Number(document.getElementById('totalPointsHidden').value) || 0;
+  const pointsPossible = Number(document.getElementById('totalPointsHidden')?.value)
+    || Number(currentAssignment.totalPointsPossible) || 0;
   const formData = new FormData(form);
   let pointsEarned = 0;
 
@@ -946,8 +947,62 @@ function showExportOptions() {
   document.getElementById('exportSms').addEventListener('click', () => {
     showMessage('SMS upload: cloud credentials not configured. File saved locally.', 'info');
   });
+
+  // Initialize export on page load
+  setTimeout(initExport, 100);
 }
 
 // Initialize
 void initPasmsPanel().catch(console.error);
 void load();
+
+// Grade export functionality
+export async function exportGrade(confirmedResult) {
+  const lines = [];
+  lines.push(`assignment_name,${confirmedResult.assignmentName}`);
+  lines.push(`student_name,${confirmedResult.studentName}`);
+  lines.push(`subject,${confirmedResult.subject}`);
+  lines.push(`grade_level,${confirmedResult.gradeLevel}`);
+  lines.push(`date_graded,${confirmedResult.dateGraded}`);
+  lines.push(`total_points_possible,${confirmedResult.totalPointsPossible}`);
+  lines.push(`points_earned,${confirmedResult.pointsEarned}`);
+  lines.push(`percent,${confirmedResult.percent}`);
+  lines.push(`letter_grade,${confirmedResult.letter}`);
+  lines.push(`passed,${confirmedResult.passed}`);
+  lines.push(`question,student_answer,correct_answer,points,comment`);
+
+  if (confirmedResult.perQuestion && confirmedResult.perQuestion.length > 0) {
+    confirmedResult.perQuestion.forEach((q, index) => {
+      const studentAns = q.studentBubble ? q.studentBubble.replace(/^__unreviewed__/, 'Not reviewed') : 'N/A';
+      const correctAns = q.correctAnswer || 'N/A';
+      const pts = q.points !== undefined ? q.points : 0;
+      const comment = q.comment || '';
+      lines.push(`${index + 1},${studentAns},${correctAns},${pts},${comment}`);
+    });
+  }
+
+  if (confirmedResult.incorrectNotes && confirmedResult.incorrectNotes.length > 0) {
+    lines.push('incorrect_questions,' + confirmedResult.incorrectNotes.map(n => `${n.question}:${n.correctAnswer}`).join(';'));
+  }
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Skorz_Grade_Report_${confirmedResult.studentName}_${confirmedResult.dateGraded.slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  confirmedResult.exportedToSms = true;
+  showMessage('CSV export initiated. File saved to downloads.', 'success');
+}
+
+// Initialize export on page load
+function initExport() {
+  const currentResultId = sessionStorage.getItem('skorz_current_result_id');
+  if (currentResultId) {
+    // Export will be triggered on button click
+  }
+}
