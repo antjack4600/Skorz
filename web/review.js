@@ -470,7 +470,7 @@ async function load() {
   const mediaId = sessionStorage.getItem('skorz_current_media_id');
 
   if (!assignmentId || !mediaId) {
-    showMessage('No assignment or media found. Please start from capture.', 'error');
+    showMessage(window.tSkorz ? window.tSkorz('msg.noAssignment','No assignment or media found. Please start from capture.') : 'No assignment or media found. Please start from capture.', 'error');
     loading.style.display = 'none';
     return;
   }

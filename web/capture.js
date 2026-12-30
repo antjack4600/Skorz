@@ -191,7 +191,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   if (!assignmentId) {
-    showMessage('Please select an assignment.', 'error');
+    showMessage(window.tSkorz ? window.tSkorz('msg.selectAssignment','Please select an assignment.') : 'Please select an assignment.', 'error');
     return;
   }
   if (!selectedFile) {

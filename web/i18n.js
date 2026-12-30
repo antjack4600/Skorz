@@ -339,4 +339,5 @@
   }
 
   window.SkorzI18n = { apply, t, dict: getDict };
+  window.tSkorz = function(key, fallback) { return t(document.documentElement.lang || 'en', key) || fallback || key; };
 })();
