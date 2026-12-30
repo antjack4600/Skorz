@@ -191,5 +191,15 @@
       applyColorTheme(swatch.dataset.themeSet, currentMode);
       return;
     }
+    
+    const modeBtn = target.closest('.mode-toggle');
+    if (modeBtn) {
+      currentMode = currentMode === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-mode', currentMode);
+      modeToggle.setAttribute('aria-pressed', currentMode === 'dark');
+      writePref(MODE_KEY, currentMode);
+      renderColorFace();
+      return;
+    }
   });
 })();
