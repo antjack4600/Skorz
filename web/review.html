@@ -64,6 +64,7 @@
           <a href="assignment-form.html" data-i18n="nav.assignment">Assignment</a>
           <a href="capture.html" data-i18n="nav.capture">Capture</a>
           <a href="review.html" class="active" aria-current="page" data-i18n="nav.review">Review</a>
+          <a href="gradebook.html" data-i18n="nav.gradebook">Gradebook</a>
       </nav>
     </header>
 
@@ -117,8 +118,10 @@
           </div>
           <div id="message" class="message" role="status" aria-live="polite"></div>
           <div class="form-actions">
-            <button type="button" id="exportEmail" class="button button-secondary button-small" data-i18n="rev.exportEmail">Export email (stub)</button>
-            <button type="button" id="exportSms" class="button button-secondary button-small" data-i18n="rev.exportSms">Export SMS (stub)</button>
+            <button type="button" id="copyMessageBtn" class="button button-secondary button-small" data-i18n="rev.copyMessage">Copy student message</button>
+            <button type="button" id="downloadMessageBtn" class="button button-secondary button-small" data-i18n="rev.downloadMessage">Download message</button>
+            <button type="button" id="emailDraftBtn" class="button button-secondary button-small" data-i18n="rev.emailDraft">Email draft</button>
+            <a class="button button-secondary button-small" href="gradebook.html" data-i18n="nav.gradebook">Gradebook</a>
             <span class="spacer"></span>
             <a class="button button-ghost" href="capture.html" data-i18n="btn.back">Back</a>
             <button type="submit" class="button button-primary" data-i18n="rev.confirmSave">Confirm &amp; save</button>

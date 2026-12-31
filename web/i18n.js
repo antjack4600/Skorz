@@ -3,7 +3,7 @@
   'use strict';
   const T = {
     en: {
-      "skip":"Skip to main content","nav.home":"Home","nav.assignment":"Assignment","nav.capture":"Capture","nav.review":"Review",
+      "skip":"Skip to main content","nav.home":"Home","nav.assignment":"Assignment","nav.capture":"Capture","nav.review":"Review","nav.gradebook":"Gradebook",
       "hero.title.a":"Scan. Grade. ","hero.title.b":"Done.",
       "hero.desc":"Skorz lets teachers create assignments, capture student work from photos or video, review every score before it is saved, and sync confirmed results to PASMS. It works alongside Pedalion and stays usable on its own.",
       "hero.start":"Start grading","hero.capture":"Capture work",
@@ -23,7 +23,7 @@
       "rev.badge":"Step 3 of 3","rev.title":"Review & confirm","rev.lead":"Check the detected answers, adjust scores if needed, then confirm the grade.",
       "rev.loading":"Loading review…","rev.student":"Student","rev.assignment":"Assignment","rev.subject":"Subject","rev.gradeLevel":"Grade level","rev.date":"Date","rev.noCapture":"No capture loaded.",
       "rev.confirmedScore":"Confirmed score","rev.teacherName":"Teacher name","rev.teacherComment":"Teacher comment","rev.aiGrade":"AI grade","rev.aiWriting":"AI writing","rev.aiOpenMath":"AI open math",
-      "rev.exportEmail":"Export email (stub)","rev.exportSms":"Export SMS (stub)","rev.confirmSave":"Confirm & save",
+      "rev.exportEmail":"Export email (stub)","rev.exportSms":"Export SMS (stub)","rev.confirmSave":"Confirm & save","rev.copyMessage":"Copy student message","rev.downloadMessage":"Download message","rev.emailDraft":"Email draft",
       "priv.title":"Privacy & local data","priv.lead":"Skorz is designed to keep student work local unless you choose to share it.",
       "priv.h1":"Local by default","priv.p1":"Assignments, captures, and drafts are stored on this device. Skorz does not require an account to grade work.",
       "priv.h2":"When data leaves your device","priv.p2":"Data is sent only when you choose an action that needs it, such as connecting PASMS sync or using an AI grading option.",
@@ -34,10 +34,10 @@
       "terms.h3":"Availability","terms.p3":"Skorz is provided as-is, with features that may change over time.",
       "mode.light":"Light","mode.dark":"Dark","logout":"Log out","loggedOut":"Logged out on this device.","btn.cancel":"Cancel","btn.back":"Back",
       "lang.label":"Language","theme.label":"Color theme",
-      "msg.selectAssignment":"Please select an assignment.","msg.captureFirst":"Please capture or upload a file first.","msg.saved":"Saved. Opening review…","msg.noAssignment":"No assignment or media found. Please start from capture.","msg.loadFail":"Could not load review data.","msg.confirmed":"Grade confirmed and saved.","msg.needCamera":"Camera access is not available in this browser.","msg.cameraDenied":"Camera access was denied or unavailable."
+      "msg.selectAssignment":"Please select an assignment.","msg.captureFirst":"Please capture or upload a file first.","msg.saved":"Saved. Opening review…","msg.noAssignment":"No assignment or media found. Please start from capture.","msg.loadFail":"Could not load review data.","msg.confirmed":"Grade confirmed and saved.","msg.needCamera":"Camera access is not available in this browser.","msg.cameraDenied":"Camera access was denied or unavailable.","gb.title":"Gradebook","gb.lead":"Confirmed grades saved on this device. Each entry includes a student feedback message with incorrect items, ready for PASMS sync.","gb.exportCsv":"Export gradebook CSV","gb.copyAll":"Copy all messages"
     },
     my: {
-      "skip":"အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်","nav.home":"ပင်မ","nav.assignment":"အလုပ်ပေးစာ","nav.capture":"ရိုက်ယူရန်","nav.review":"စစ်ဆေးရန်",
+      "skip":"အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်","nav.home":"ပင်မ","nav.assignment":"အလုပ်ပေးစာ","nav.capture":"ရိုက်ယူရန်","nav.review":"စစ်ဆေးရန်","nav.gradebook":"အမှတ်စာရင်း",
       "hero.title.a":"စကင်ဖတ်။ အမှတ်ပေး။ ","hero.title.b":"ပြီးပါပြီ။",
       "hero.desc":"Skorz သည် ဆရာများအား အလုပ်ပေးစာများ ဖန်တီးရန်၊ ဓာတ်ပုံ သို့မဟုတ် ဗီဒီယိုမှ ကျောင်းသားလက်ရာများ ရိုက်ယူရန်၊ သိမ်းမီ အမှတ်တိုင်းကို စစ်ဆေးရန်နှင့် အတည်ပြုထားသော ရလဒ်များကို PASMS သို့ ပို့ရန် ကူညီပေးပါသည်။ Pedalion နှင့်အတူ လုပ်ဆောင်နိုင်ပြီး သီးခြားလည်း အသုံးပြုနိုင်ပါသည်။",
       "hero.start":"အမှတ်ပေးခြင်း စတင်ရန်","hero.capture":"လက်ရာ ရိုက်ယူရန်",
@@ -58,7 +58,7 @@
       "rev.badge":"အဆင့် ၃ / ၃","rev.title":"စစ်ဆေးပြီး အတည်ပြုရန်","rev.lead":"တွေ့ရှိထားသော အဖြေများကို စစ်ဆေးပါ၊ လိုအပ်ပါက အမှတ်များ ပြင်ဆင်ပါ၊ ထို့နောက် အမှတ်ကို အတည်ပြုပါ။",
       "rev.loading":"စစ်ဆေးမှုကို ဖွင့်နေသည်…","rev.student":"ကျောင်းသား","rev.assignment":"အလုပ်ပေးစာ","rev.subject":"ဘာသာရပ်","rev.gradeLevel":"အတန်း","rev.date":"ရက်စွဲ","rev.noCapture":"ရိုက်ယူထားသော လက်ရာ မရှိပါ။",
       "rev.confirmedScore":"အတည်ပြုအမှတ်","rev.teacherName":"ဆရာအမည်","rev.teacherComment":"ဆရာ၏ မှတ်ချက်","rev.aiGrade":"AI အမှတ်ပေး","rev.aiWriting":"AI စာရေးစစ်","rev.aiOpenMath":"AI သင်္ချာစစ်",
-      "rev.exportEmail":"အီးမေးလ် ထုတ်ရန် (မူကြမ်း)","rev.exportSms":"SMS ထုတ်ရန် (မူကြမ်း)","rev.confirmSave":"အတည်ပြုပြီး သိမ်းမည်",
+      "rev.exportEmail":"အီးမေးလ် ထုတ်ရန် (မူကြမ်း)","rev.exportSms":"SMS ထုတ်ရန် (မူကြမ်း)","rev.confirmSave":"အတည်ပြုပြီး သိမ်းမည်","rev.copyMessage":"ကျောင်းသား မက်ဆေ့ချ် ကူးယူရန်","rev.downloadMessage":"မက်ဆေ့ချ် ဒေါင်းလုဒ်လုပ်ရန်","rev.emailDraft":"အီးမေးလ် မူကြမ်း",
       "priv.title":"ကိုယ်ရေးအချက်အလက်နှင့် စက်တွင်းဒေတာ","priv.lead":"Skorz သည် သင်ရွေးချယ်မှသာ ကျောင်းသားလက်ရာများကို မျှဝေမည်ဖြစ်ပြီး ပုံမှန်အားဖြင့် စက်တွင်း၌သာ သိမ်းဆည်းထားပါသည်။",
       "priv.h1":"မူလအတိုင်း စက်တွင်းသိမ်းဆည်းခြင်း","priv.p1":"အလုပ်ပေးစာများ၊ ရိုက်ယူထားသော လက်ရာများနှင့် မူကြမ်းများကို ဤစက်ထဲတွင် သိမ်းဆည်းထားပါသည်။ အမှတ်ပေးရန် အကောင့်ဖွင့်ရန် မလိုအပ်ပါ။",
       "priv.h2":"ဒေတာ စက်မှ ထွက်သွားသည့် အချိန်","priv.p2":"PASMS sync ချိတ်ဆက်ခြင်း သို့မဟုတ် AI အမှတ်ပေးခြင်းကဲ့သို့ သင်ရွေးချယ်သော လုပ်ဆောင်ချက်များအတွက်သာ ဒေတာကို ပို့ဆောင်ပါသည်။",
@@ -68,12 +68,12 @@
       "terms.h2":"စက်တွင်းသိမ်းဆည်းမှု","terms.p2":"သင့်စက်ထဲတွင် သိမ်းဆည်းထားသော ဖိုင်များနှင့် ဒေတာများကို စီမံရန် သင်တာဝန်ရှိပါသည်။",
       "terms.h3":"ဝန်ဆောင်မှု ရရှိနိုင်မှု","terms.p3":"Skorz ကို လက်ရှိအခြေအနေအတိုင်း ပံ့ပိုးပေးထားပြီး အင်္ဂါရပ်များသည် အချိန်နှင့်အမျှ ပြောင်းလဲနိုင်ပါသည်။",
       "mode.light":"အလင်း","mode.dark":"အမှောင်","logout":"ထွက်ရန်","loggedOut":"ဤစက်တွင် ထွက်ပြီးပါပြီ။","btn.cancel":"ပယ်ဖျက်ရန်","btn.back":"နောက်သို့","lang.label":"ဘာသာစကား","theme.label":"အရောင် Theme",
-      "msg.selectAssignment":"အလုပ်ပေးစာကို ရွေးချယ်ပါ။","msg.captureFirst":"ဦးစွာ ဖိုင်တစ်ခုကို ရိုက်ယူပါ သို့မဟုတ် တင်ပါ။","msg.saved":"သိမ်းဆည်းပြီးပါပြီ။ စစ်ဆေးစာမျက်နှာကို ဖွင့်နေသည်…","msg.noAssignment":"အလုပ်ပေးစာ သို့မဟုတ် မီဒီယာ မတွေ့ပါ။ ရိုက်ယူခြင်းမှ စတင်ပါ။","msg.loadFail":"စစ်ဆေးရန် ဒေတာကို ဖွင့်၍ မရပါ။","msg.confirmed":"အမှတ်ကို အတည်ပြုပြီး သိမ်းဆည်းပြီးပါပြီ။","msg.needCamera":"ဤဘရောက်ဇာတွင် ကင်မရာ အသုံးပြု၍ မရပါ။","msg.cameraDenied":"ကင်မရာ ခွင့်ပြုချက်ကို ငြင်းဆိုထားသည် သို့မဟုတ် အသုံးမပြုနိုင်ပါ။"
+      "msg.selectAssignment":"အလုပ်ပေးစာကို ရွေးချယ်ပါ။","msg.captureFirst":"ဦးစွာ ဖိုင်တစ်ခုကို ရိုက်ယူပါ သို့မဟုတ် တင်ပါ။","msg.saved":"သိမ်းဆည်းပြီးပါပြီ။ စစ်ဆေးစာမျက်နှာကို ဖွင့်နေသည်…","msg.noAssignment":"အလုပ်ပေးစာ သို့မဟုတ် မီဒီယာ မတွေ့ပါ။ ရိုက်ယူခြင်းမှ စတင်ပါ။","msg.loadFail":"စစ်ဆေးရန် ဒေတာကို ဖွင့်၍ မရပါ။","msg.confirmed":"အမှတ်ကို အတည်ပြုပြီး သိမ်းဆည်းပြီးပါပြီ။","msg.needCamera":"ဤဘရောက်ဇာတွင် ကင်မရာ အသုံးပြု၍ မရပါ။","msg.cameraDenied":"ကင်မရာ ခွင့်ပြုချက်ကို ငြင်းဆိုထားသည် သို့မဟုတ် အသုံးမပြုနိုင်ပါ။","gb.title":"အမှတ်စာရင်း","gb.lead":"ဤစက်တွင် သိမ်းဆည်းထားသော အတည်ပြုအမှတ်များ။ မှတ်တမ်းတိုင်းတွင် PASMS sync အတွက် အသင့်ဖြစ်သော မှားယွင်းသည့်အချက်များပါ မက်ဆေ့ချ် ပါဝင်သည်။","gb.exportCsv":"အမှတ်စာရင်း CSV ထုတ်ရန်","gb.copyAll":"မက်ဆေ့ချ်အားလုံး ကူးယူရန်"
     }
   };
 
   T.zh = {
-    "skip":"跳转到主要内容","nav.home":"首页","nav.assignment":"作业","nav.capture":"拍摄","nav.review":"检查",
+    "skip":"跳转到主要内容","nav.home":"首页","nav.assignment":"作业","nav.capture":"拍摄","nav.review":"检查","nav.gradebook":"成绩册",
     "hero.title.a":"扫描。评分。","hero.title.b":"完成。",
     "hero.desc":"Skorz 帮助教师创建作业，通过照片或视频采集学生作业，在保存前检查每一项评分，并将已确认的成绩同步到 PASMS。它可与 Pedalion 协同使用，也可独立使用。",
     "hero.start":"开始评分","hero.capture":"拍摄作业",
@@ -93,7 +93,7 @@
     "rev.badge":"第 3 步，共 3 步","rev.title":"检查并确认","rev.lead":"检查识别出的答案，必要时调整分数，然后确认成绩。",
     "rev.loading":"正在加载检查内容…","rev.student":"学生","rev.assignment":"作业","rev.subject":"科目","rev.gradeLevel":"年级","rev.date":"日期","rev.noCapture":"未加载拍摄内容。",
     "rev.confirmedScore":"确认分数","rev.teacherName":"教师姓名","rev.teacherComment":"教师评语","rev.aiGrade":"AI 评分","rev.aiWriting":"AI 写作评分","rev.aiOpenMath":"AI 开放式数学评分",
-    "rev.exportEmail":"导出邮件（占位）","rev.exportSms":"导出短信（占位）","rev.confirmSave":"确认并保存",
+    "rev.exportEmail":"导出邮件（占位）","rev.exportSms":"导出短信（占位）","rev.confirmSave":"确认并保存","rev.copyMessage":"复制学生消息","rev.downloadMessage":"下载消息","rev.emailDraft":"邮件草稿",
     "priv.title":"隐私与本地数据","priv.lead":"Skorz 旨在将学生作业保留在本地，除非您选择共享。",
     "priv.h1":"默认本地存储","priv.p1":"作业、拍摄内容和草稿都存储在此设备上。使用 Skorz 评分无需创建账户。",
     "priv.h2":"数据何时离开您的设备","priv.p2":"仅当您选择需要网络的操作时，数据才会发送，例如连接 PASMS 同步或使用 AI 评分选项。",
@@ -103,10 +103,10 @@
     "terms.h2":"本地存储","terms.p2":"您有责任管理存储在自己设备上的文件和数据。",
     "terms.h3":"可用性","terms.p3":"Skorz 按现状提供，功能可能会随时间变化。",
     "mode.light":"浅色","mode.dark":"深色","logout":"退出登录","loggedOut":"已在此设备上退出登录。","btn.cancel":"取消","btn.back":"返回","lang.label":"语言","theme.label":"颜色主题",
-    "msg.selectAssignment":"请选择一项作业。","msg.captureFirst":"请先拍摄或上传文件。","msg.saved":"已保存。正在打开检查页面…","msg.noAssignment":"未找到作业或媒体。请从拍摄开始。","msg.loadFail":"无法加载检查数据。","msg.confirmed":"成绩已确认并保存。","msg.needCamera":"此浏览器无法使用相机。","msg.cameraDenied":"相机访问被拒绝或不可用。"
+    "msg.selectAssignment":"请选择一项作业。","msg.captureFirst":"请先拍摄或上传文件。","msg.saved":"已保存。正在打开检查页面…","msg.noAssignment":"未找到作业或媒体。请从拍摄开始。","msg.loadFail":"无法加载检查数据。","msg.confirmed":"成绩已确认并保存。","msg.needCamera":"此浏览器无法使用相机。","msg.cameraDenied":"相机访问被拒绝或不可用。","gb.title":"成绩册","gb.lead":"已确认的成绩保存在此设备上。每条记录都包含带错题的学生反馈消息，可用于 PASMS 同步。","gb.exportCsv":"导出成绩册 CSV","gb.copyAll":"复制全部消息"
   };
   T.vi = {
-    "skip":"Chuyển đến nội dung chính","nav.home":"Trang chủ","nav.assignment":"Bài tập","nav.capture":"Chụp","nav.review":"Xem lại",
+    "skip":"Chuyển đến nội dung chính","nav.home":"Trang chủ","nav.assignment":"Bài tập","nav.capture":"Chụp","nav.review":"Xem lại","nav.gradebook":"Sổ điểm",
     "hero.title.a":"Quét. Chấm điểm. ","hero.title.b":"Xong.",
     "hero.desc":"Skorz giúp giáo viên tạo bài tập, chụp bài làm của học sinh bằng ảnh hoặc video, xem lại từng điểm trước khi lưu và đồng bộ kết quả đã xác nhận với PASMS. Ứng dụng hoạt động cùng Pedalion và vẫn có thể sử dụng độc lập.",
     "hero.start":"Bắt đầu chấm điểm","hero.capture":"Chụp bài làm",
@@ -126,7 +126,7 @@
     "rev.badge":"Bước 3 / 3","rev.title":"Xem lại và xác nhận","rev.lead":"Kiểm tra các đáp án được phát hiện, điều chỉnh điểm nếu cần, sau đó xác nhận điểm số.",
     "rev.loading":"Đang tải phần xem lại…","rev.student":"Học sinh","rev.assignment":"Bài tập","rev.subject":"Môn học","rev.gradeLevel":"Khối / lớp","rev.date":"Ngày","rev.noCapture":"Chưa tải bản chụp nào.",
     "rev.confirmedScore":"Điểm xác nhận","rev.teacherName":"Tên giáo viên","rev.teacherComment":"Nhận xét của giáo viên","rev.aiGrade":"Chấm bằng AI","rev.aiWriting":"AI chấm viết","rev.aiOpenMath":"AI chấm toán mở",
-    "rev.exportEmail":"Xuất email (tạm)","rev.exportSms":"Xuất SMS (tạm)","rev.confirmSave":"Xác nhận và lưu",
+    "rev.exportEmail":"Xuất email (tạm)","rev.exportSms":"Xuất SMS (tạm)","rev.confirmSave":"Xác nhận và lưu","rev.copyMessage":"Sao chép tin nhắn cho học sinh","rev.downloadMessage":"Tải tin nhắn","rev.emailDraft":"Bản nháp email",
     "priv.title":"Quyền riêng tư & dữ liệu cục bộ","priv.lead":"Skorz được thiết kế để giữ bài làm của học sinh trên thiết bị, trừ khi bạn chọn chia sẻ.",
     "priv.h1":"Mặc định lưu cục bộ","priv.p1":"Bài tập, bản chụp và bản nháp được lưu trên thiết bị này. Skorz không yêu cầu tài khoản để chấm bài.",
     "priv.h2":"Khi dữ liệu rời khỏi thiết bị của bạn","priv.p2":"Dữ liệu chỉ được gửi khi bạn chọn thao tác cần thiết, chẳng hạn như kết nối đồng bộ PASMS hoặc dùng tùy chọn chấm điểm AI.",
@@ -136,10 +136,10 @@
     "terms.h2":"Lưu trữ cục bộ","terms.p2":"Bạn chịu trách nhiệm quản lý các tệp và dữ liệu được lưu trên thiết bị của mình.",
     "terms.h3":"Khả dụng","terms.p3":"Skorz được cung cấp nguyên trạng và các tính năng có thể thay đổi theo thời gian.",
     "mode.light":"Sáng","mode.dark":"Tối","logout":"Đăng xuất","loggedOut":"Đã đăng xuất trên thiết bị này.","btn.cancel":"Hủy","btn.back":"Quay lại","lang.label":"Ngôn ngữ","theme.label":"Chủ đề màu",
-    "msg.selectAssignment":"Vui lòng chọn một bài tập.","msg.captureFirst":"Vui lòng chụp hoặc tải lên tệp trước.","msg.saved":"Đã lưu. Đang mở trang xem lại…","msg.noAssignment":"Không tìm thấy bài tập hoặc tệp phương tiện. Vui lòng bắt đầu từ bước chụp.","msg.loadFail":"Không thể tải dữ liệu xem lại.","msg.confirmed":"Đã xác nhận và lưu điểm.","msg.needCamera":"Máy ảnh không khả dụng trong trình duyệt này.","msg.cameraDenied":"Quyền truy cập máy ảnh bị từ chối hoặc không khả dụng."
+    "msg.selectAssignment":"Vui lòng chọn một bài tập.","msg.captureFirst":"Vui lòng chụp hoặc tải lên tệp trước.","msg.saved":"Đã lưu. Đang mở trang xem lại…","msg.noAssignment":"Không tìm thấy bài tập hoặc tệp phương tiện. Vui lòng bắt đầu từ bước chụp.","msg.loadFail":"Không thể tải dữ liệu xem lại.","msg.confirmed":"Đã xác nhận và lưu điểm.","msg.needCamera":"Máy ảnh không khả dụng trong trình duyệt này.","msg.cameraDenied":"Quyền truy cập máy ảnh bị từ chối hoặc không khả dụng.","gb.title":"Sổ điểm","gb.lead":"Các điểm đã xác nhận được lưu trên thiết bị này. Mỗi mục gồm tin nhắn phản hồi cho học sinh kèm câu sai, sẵn sàng đồng bộ PASMS.","gb.exportCsv":"Xuất CSV sổ điểm","gb.copyAll":"Sao chép tất cả tin nhắn"
   };
   T.th = {
-    "skip":"ข้ามไปยังเนื้อหาหลัก","nav.home":"หน้าแรก","nav.assignment":"งานที่มอบหมาย","nav.capture":"ถ่ายภาพ","nav.review":"ตรวจสอบ",
+    "skip":"ข้ามไปยังเนื้อหาหลัก","nav.home":"หน้าแรก","nav.assignment":"งานที่มอบหมาย","nav.capture":"ถ่ายภาพ","nav.review":"ตรวจสอบ","nav.gradebook":"สมุดคะแนน",
     "hero.title.a":"สแกน ให้คะแนน ","hero.title.b":"เสร็จสิ้น",
     "hero.desc":"Skorz ช่วยให้ครูสร้างงานที่มอบหมาย ถ่ายภาพหรือวิดีโองานของนักเรียน ตรวจสอบคะแนนทุกข้อก่อนบันทึก และซิงก์ผลลัพธ์ที่ยืนยันแล้วไปยัง PASMS ใช้งานร่วมกับ Pedalion ได้ และสามารถใช้งานแยกเดี่ยวได้",
     "hero.start":"เริ่มให้คะแนน","hero.capture":"ถ่ายงานนักเรียน",
@@ -159,7 +159,7 @@
     "rev.badge":"ขั้นตอนที่ 3 จาก 3","rev.title":"ตรวจสอบและยืนยัน","rev.lead":"ตรวจคำตอบที่ตรวจพบ ปรับคะแนนหากจำเป็น แล้วจึงยืนยันคะแนน",
     "rev.loading":"กำลังโหลดหน้าตรวจสอบ…","rev.student":"นักเรียน","rev.assignment":"งานที่มอบหมาย","rev.subject":"วิชา","rev.gradeLevel":"ระดับชั้น","rev.date":"วันที่","rev.noCapture":"ยังไม่ได้โหลดงานที่ถ่ายไว้",
     "rev.confirmedScore":"คะแนนที่ยืนยัน","rev.teacherName":"ชื่อครู","rev.teacherComment":"ความคิดเห็นของครู","rev.aiGrade":"ให้คะแนนด้วย AI","rev.aiWriting":"AI ตรวจงานเขียน","rev.aiOpenMath":"AI ตรวจคณิตศาสตร์ปลายเปิด",
-    "rev.exportEmail":"ส่งออกอีเมล (ตัวอย่าง)","rev.exportSms":"ส่งออก SMS (ตัวอย่าง)","rev.confirmSave":"ยืนยันและบันทึก",
+    "rev.exportEmail":"ส่งออกอีเมล (ตัวอย่าง)","rev.exportSms":"ส่งออก SMS (ตัวอย่าง)","rev.confirmSave":"ยืนยันและบันทึก","rev.copyMessage":"คัดลอกข้อความถึงนักเรียน","rev.downloadMessage":"ดาวน์โหลดข้อความ","rev.emailDraft":"ร่างอีเมล",
     "priv.title":"ความเป็นส่วนตัวและข้อมูลในเครื่อง","priv.lead":"Skorz ออกแบบมาเพื่อเก็บงานของนักเรียนไว้ในเครื่อง เว้นแต่คุณจะเลือกแชร์",
     "priv.h1":"เก็บในเครื่องเป็นค่าเริ่มต้น","priv.p1":"งานที่มอบหมาย งานที่ถ่าย และแบบร่างจะถูกเก็บไว้ในอุปกรณ์นี้ Skorz ไม่จำเป็นต้องมีบัญชีเพื่อให้คะแนนงาน",
     "priv.h2":"เมื่อข้อมูลออกจากอุปกรณ์ของคุณ","priv.p2":"ข้อมูลจะถูกส่งเฉพาะเมื่อคุณเลือกการทำงานที่จำเป็น เช่น การเชื่อมต่อการซิงก์ PASMS หรือการใช้ตัวเลือกให้คะแนนด้วย AI",
@@ -169,10 +169,10 @@
     "terms.h2":"การจัดเก็บในเครื่อง","terms.p2":"คุณมีหน้าที่จัดการไฟล์และข้อมูลที่จัดเก็บไว้ในอุปกรณ์ของคุณ",
     "terms.h3":"ความพร้อมใช้งาน","terms.p3":"Skorz ให้บริการตามสภาพที่เป็นอยู่ และคุณลักษณะอาจมีการเปลี่ยนแปลงได้ตามเวลา",
     "mode.light":"สว่าง","mode.dark":"มืด","logout":"ออกจากระบบ","loggedOut":"ออกจากระบบบนอุปกรณ์นี้แล้ว","btn.cancel":"ยกเลิก","btn.back":"กลับ","lang.label":"ภาษา","theme.label":"ธีมสี",
-    "msg.selectAssignment":"โปรดเลือกงานที่มอบหมาย","msg.captureFirst":"โปรดถ่ายภาพหรืออัปโหลดไฟล์ก่อน","msg.saved":"บันทึกแล้ว กำลังเปิดหน้าตรวจสอบ…","msg.noAssignment":"ไม่พบงานที่มอบหมายหรือสื่อ โปรดเริ่มจากขั้นตอนถ่ายภาพ","msg.loadFail":"ไม่สามารถโหลดข้อมูลการตรวจสอบได้","msg.confirmed":"ยืนยันและบันทึกคะแนนแล้ว","msg.needCamera":"ไม่สามารถใช้กล้องในเบราว์เซอร์นี้ได้","msg.cameraDenied":"การเข้าถึงกล้องถูกปฏิเสธหรือไม่พร้อมใช้งาน"
+    "msg.selectAssignment":"โปรดเลือกงานที่มอบหมาย","msg.captureFirst":"โปรดถ่ายภาพหรืออัปโหลดไฟล์ก่อน","msg.saved":"บันทึกแล้ว กำลังเปิดหน้าตรวจสอบ…","msg.noAssignment":"ไม่พบงานที่มอบหมายหรือสื่อ โปรดเริ่มจากขั้นตอนถ่ายภาพ","msg.loadFail":"ไม่สามารถโหลดข้อมูลการตรวจสอบได้","msg.confirmed":"ยืนยันและบันทึกคะแนนแล้ว","msg.needCamera":"ไม่สามารถใช้กล้องในเบราว์เซอร์นี้ได้","msg.cameraDenied":"การเข้าถึงกล้องถูกปฏิเสธหรือไม่พร้อมใช้งาน","gb.title":"สมุดคะแนน","gb.lead":"คะแนนที่ยืนยันแล้วถูกบันทึกไว้ในอุปกรณ์นี้ แต่ละรายการมีข้อความติชมพร้อมข้อที่ผิด สำหรับซิงก์กับ PASMS","gb.exportCsv":"ส่งออก CSV สมุดคะแนน","gb.copyAll":"คัดลอกข้อความทั้งหมด"
   };
   T.km = {
-    "skip":"រំលងទៅមាតិកាចម្បង","nav.home":"ទំព័រដើម","nav.assignment":"កិច្ចការ","nav.capture":"ថត","nav.review":"ពិនិត្យ",
+    "skip":"រំលងទៅមាតិកាចម្បង","nav.home":"ទំព័រដើម","nav.assignment":"កិច្ចការ","nav.capture":"ថត","nav.review":"ពិនិត្យ","nav.gradebook":"សៀវភៅពិន្ទុ",
     "hero.title.a":"ស្កេន។ ដាក់ពិន្ទុ។ ","hero.title.b":"រួចរាល់។",
     "hero.desc":"Skorz ជួយគ្រូបង្រៀនបង្កើតកិច្ចការ ថតស្នាដៃសិស្សតាមរូបថត ឬវីដេអូ ពិនិត្យពិន្ទុគ្រប់សំណួរមុនពេលរក្សាទុក និងធ្វើសមកាលកម្មលទ្ធផលដែលបានបញ្ជាក់ទៅ PASMS។ វាដំណើរការជាមួយ Pedalion ហើយក៏អាចប្រើដោយឯករាជ្យបានផងដែរ។",
     "hero.start":"ចាប់ផ្តើមដាក់ពិន្ទុ","hero.capture":"ថតស្នាដៃ",
@@ -192,7 +192,7 @@
     "rev.badge":"ជំហាន 3 ក្នុងចំណោម 3","rev.title":"ពិនិត្យ និងបញ្ជាក់","rev.lead":"ពិនិត្យចម្លើយដែលបានរកឃើញ កែតម្រូវពិន្ទុបើចាំបាច់ រួចបញ្ជាក់ពិន្ទុ។",
     "rev.loading":"កំពុងផ្ទុកការពិនិត្យ…","rev.student":"សិស្ស","rev.assignment":"កិច្ចការ","rev.subject":"មុខវិជ្ជា","rev.gradeLevel":"កម្រិតថ្នាក់","rev.date":"កាលបរិច្ឆេទ","rev.noCapture":"មិនមានការថតដែលបានផ្ទុកទេ។",
     "rev.confirmedScore":"ពិន្ទុដែលបានបញ្ជាក់","rev.teacherName":"ឈ្មោះគ្រូ","rev.teacherComment":"មតិយោបល់របស់គ្រូ","rev.aiGrade":"ដាក់ពិន្ទុដោយ AI","rev.aiWriting":"AI ពិនិត្យការសរសេរ","rev.aiOpenMath":"AI ពិនិត្យគណិតវិទ្យាបើកចំហ",
-    "rev.exportEmail":"នាំចេញអ៊ីមែល (សាកល្បង)","rev.exportSms":"នាំចេញ SMS (សាកល្បង)","rev.confirmSave":"បញ្ជាក់ និងរក្សាទុក",
+    "rev.exportEmail":"នាំចេញអ៊ីមែល (សាកល្បង)","rev.exportSms":"នាំចេញ SMS (សាកល្បង)","rev.confirmSave":"បញ្ជាក់ និងរក្សាទុក","rev.copyMessage":"ចម្លងសារសិស្ស","rev.downloadMessage":"ទាញយកសារ","rev.emailDraft":"សេចក្តីព្រាងអ៊ីមែល",
     "priv.title":"ឯកជនភាព និងទិន្នន័យក្នុងឧបករណ៍","priv.lead":"Skorz ត្រូវបានរចនាឡើងដើម្បីរក្សាស្នាដៃសិស្សនៅក្នុងឧបករណ៍ លុះត្រាតែអ្នកជ្រើសរើសចែករំលែក។",
     "priv.h1":"រក្សាទុកក្នុងឧបករណ៍តាមលំនាំដើម","priv.p1":"កិច្ចការ ការថត និងព្រាងត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះ។ Skorz មិនតម្រូវឱ្យមានគណនីដើម្បីដាក់ពិន្ទុទេ។",
     "priv.h2":"នៅពេលទិន្នន័យចេញពីឧបករណ៍របស់អ្នក","priv.p2":"ទិន្នន័យត្រូវបានផ្ញើតែនៅពេលអ្នកជ្រើសរើសសកម្មភាពដែលត្រូវការ វា ដូចជាការភ្ជាប់សមកាលកម្ម PASMS ឬប្រើជម្រើសដាក់ពិន្ទុ AI។",
@@ -202,10 +202,10 @@
     "terms.h2":"ការផ្ទុកក្នុងឧបករណ៍","terms.p2":"អ្នកទទួលខុសត្រូវក្នុងការគ្រប់គ្រងឯកសារ និងទិន្នន័យដែលរក្សាទុកនៅលើឧបករណ៍របស់អ្នក។",
     "terms.h3":"ភាពអាចប្រើបាន","terms.p3":"Skorz ត្រូវបានផ្តល់ជូនតាមស្ថានភាពមានស្រាប់ ហើយមុខងារអាចផ្លាស់ប្តូរតាមពេលវេលា។",
     "mode.light":"ភ្លឺ","mode.dark":"ងងឹត","logout":"ចាកចេញ","loggedOut":"បានចាកចេញពីឧបករណ៍នេះ។","btn.cancel":"បោះបង់","btn.back":"ថយក្រោយ","lang.label":"ភាសា","theme.label":"ពណ៌រូបរាង",
-    "msg.selectAssignment":"សូមជ្រើសរើសកិច្ចការ។","msg.captureFirst":"សូមថត ឬផ្ទុកឯកសារឡើងជាមុនសិន។","msg.saved":"បានរក្សាទុក។ កំពុងបើកទំព័រពិនិត្យ…","msg.noAssignment":"រកមិនឃើញកិច្ចការ ឬមេឌៀទេ។ សូមចាប់ផ្តើមពីការថត។","msg.loadFail":"មិនអាចផ្ទុកទិន្នន័យពិនិត្យបានទេ។","msg.confirmed":"បានបញ្ជាក់ និងរក្សាទុកពិន្ទុ។","msg.needCamera":"មិនអាចប្រើកាមេរ៉ានៅក្នុងកម្មវិធីរុករកនេះបានទេ។","msg.cameraDenied":"ការចូលប្រើកាមេរ៉ាត្រូវបានបដិសេធ ឬមិនអាចប្រើបាន។"
+    "msg.selectAssignment":"សូមជ្រើសរើសកិច្ចការ។","msg.captureFirst":"សូមថត ឬផ្ទុកឯកសារឡើងជាមុនសិន។","msg.saved":"បានរក្សាទុក។ កំពុងបើកទំព័រពិនិត្យ…","msg.noAssignment":"រកមិនឃើញកិច្ចការ ឬមេឌៀទេ។ សូមចាប់ផ្តើមពីការថត។","msg.loadFail":"មិនអាចផ្ទុកទិន្នន័យពិនិត្យបានទេ។","msg.confirmed":"បានបញ្ជាក់ និងរក្សាទុកពិន្ទុ។","msg.needCamera":"មិនអាចប្រើកាមេរ៉ានៅក្នុងកម្មវិធីរុករកនេះបានទេ។","msg.cameraDenied":"ការចូលប្រើកាមេរ៉ាត្រូវបានបដិសេធ ឬមិនអាចប្រើបាន។","gb.title":"សៀវភៅពិន្ទុ","gb.lead":"ពិន្ទុដែលបានបញ្ជាក់ត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះ។ កំណត់ត្រានីមួយៗមានសារមតិកែលម្អសម្រាប់សិស្ស រួមទាំងធាតុដែលខុស សម្រាប់សមកាលកម្ម PASMS។","gb.exportCsv":"នាំចេញ CSV សៀវភៅពិន្ទុ","gb.copyAll":"ចម្លងសារទាំងអស់"
   };
   T.id = {
-    "skip":"Lewati ke konten utama","nav.home":"Beranda","nav.assignment":"Tugas","nav.capture":"Ambil","nav.review":"Tinjau",
+    "skip":"Lewati ke konten utama","nav.home":"Beranda","nav.assignment":"Tugas","nav.capture":"Ambil","nav.review":"Tinjau","nav.gradebook":"Buku nilai",
     "hero.title.a":"Pindai. Nilai. ","hero.title.b":"Selesai.",
     "hero.desc":"Skorz membantu guru membuat tugas, mengambil pekerjaan siswa dari foto atau video, meninjau setiap nilai sebelum disimpan, dan menyinkronkan hasil yang telah dikonfirmasi ke PASMS. Aplikasi ini bekerja bersama Pedalion dan tetap dapat digunakan secara mandiri.",
     "hero.start":"Mulai menilai","hero.capture":"Ambil pekerjaan",
@@ -225,7 +225,7 @@
     "rev.badge":"Langkah 3 dari 3","rev.title":"Tinjau dan konfirmasi","rev.lead":"Periksa jawaban yang terdeteksi, sesuaikan nilai jika perlu, lalu konfirmasi nilai.",
     "rev.loading":"Memuat tinjauan…","rev.student":"Siswa","rev.assignment":"Tugas","rev.subject":"Mata pelajaran","rev.gradeLevel":"Kelas","rev.date":"Tanggal","rev.noCapture":"Belum ada tangkapan yang dimuat.",
     "rev.confirmedScore":"Nilai yang dikonfirmasi","rev.teacherName":"Nama guru","rev.teacherComment":"Komentar guru","rev.aiGrade":"Nilai dengan AI","rev.aiWriting":"AI menilai tulisan","rev.aiOpenMath":"AI menilai matematika terbuka",
-    "rev.exportEmail":"Ekspor email (contoh)","rev.exportSms":"Ekspor SMS (contoh)","rev.confirmSave":"Konfirmasi dan simpan",
+    "rev.exportEmail":"Ekspor email (contoh)","rev.exportSms":"Ekspor SMS (contoh)","rev.confirmSave":"Konfirmasi dan simpan","rev.copyMessage":"Salin pesan siswa","rev.downloadMessage":"Unduh pesan","rev.emailDraft":"Draf email",
     "priv.title":"Privasi & data lokal","priv.lead":"Skorz dirancang untuk menyimpan pekerjaan siswa secara lokal kecuali Anda memilih untuk membagikannya.",
     "priv.h1":"Lokal secara default","priv.p1":"Tugas, tangkapan, dan draf disimpan di perangkat ini. Skorz tidak memerlukan akun untuk menilai pekerjaan.",
     "priv.h2":"Kapan data meninggalkan perangkat Anda","priv.p2":"Data hanya dikirim saat Anda memilih tindakan yang memerlukannya, seperti menghubungkan sinkronisasi PASMS atau menggunakan opsi penilaian AI.",
@@ -235,10 +235,10 @@
     "terms.h2":"Penyimpanan lokal","terms.p2":"Anda bertanggung jawab untuk mengelola file dan data yang disimpan di perangkat Anda.",
     "terms.h3":"Ketersediaan","terms.p3":"Skorz disediakan apa adanya, dan fitur dapat berubah dari waktu ke waktu.",
     "mode.light":"Terang","mode.dark":"Gelap","logout":"Keluar","loggedOut":"Berhasil keluar di perangkat ini.","btn.cancel":"Batal","btn.back":"Kembali","lang.label":"Bahasa","theme.label":"Tema warna",
-    "msg.selectAssignment":"Silakan pilih tugas.","msg.captureFirst":"Silakan ambil atau unggah file terlebih dahulu.","msg.saved":"Tersimpan. Membuka tinjauan…","msg.noAssignment":"Tugas atau media tidak ditemukan. Silakan mulai dari pengambilan.","msg.loadFail":"Tidak dapat memuat data tinjauan.","msg.confirmed":"Nilai telah dikonfirmasi dan disimpan.","msg.needCamera":"Akses kamera tidak tersedia di browser ini.","msg.cameraDenied":"Akses kamera ditolak atau tidak tersedia."
+    "msg.selectAssignment":"Silakan pilih tugas.","msg.captureFirst":"Silakan ambil atau unggah file terlebih dahulu.","msg.saved":"Tersimpan. Membuka tinjauan…","msg.noAssignment":"Tugas atau media tidak ditemukan. Silakan mulai dari pengambilan.","msg.loadFail":"Tidak dapat memuat data tinjauan.","msg.confirmed":"Nilai telah dikonfirmasi dan disimpan.","msg.needCamera":"Akses kamera tidak tersedia di browser ini.","msg.cameraDenied":"Akses kamera ditolak atau tidak tersedia.","gb.title":"Buku nilai","gb.lead":"Nilai yang dikonfirmasi disimpan di perangkat ini. Setiap entri menyertakan pesan umpan balik siswa dengan item yang salah, siap disinkronkan ke PASMS.","gb.exportCsv":"Ekspor CSV buku nilai","gb.copyAll":"Salin semua pesan"
   };
   T.ja = {
-    "skip":"メインコンテンツへスキップ","nav.home":"ホーム","nav.assignment":"課題","nav.capture":"撮影","nav.review":"確認",
+    "skip":"メインコンテンツへスキップ","nav.home":"ホーム","nav.assignment":"課題","nav.capture":"撮影","nav.review":"確認","nav.gradebook":"成績表",
     "hero.title.a":"スキャン。採点。","hero.title.b":"完了。",
     "hero.desc":"Skorz は、教師が課題を作成し、写真や動画から生徒の提出物を取り込み、保存前にすべての採点結果を確認し、確定した成績を PASMS に同期できるようにします。Pedalion と連携でき、単独でも利用できます。",
     "hero.start":"採点を開始","hero.capture":"提出物を取り込む",
@@ -258,7 +258,7 @@
     "rev.badge":"ステップ 3 / 3","rev.title":"確認して確定","rev.lead":"検出された解答を確認し、必要に応じて点数を調整してから成績を確定します。",
     "rev.loading":"確認内容を読み込み中…","rev.student":"生徒","rev.assignment":"課題","rev.subject":"科目","rev.gradeLevel":"学年","rev.date":"日付","rev.noCapture":"取り込んだ内容がありません。",
     "rev.confirmedScore":"確定点数","rev.teacherName":"教師名","rev.teacherComment":"教師コメント","rev.aiGrade":"AI 採点","rev.aiWriting":"AI 記述採点","rev.aiOpenMath":"AI 数学記述採点",
-    "rev.exportEmail":"メール書き出し（仮）","rev.exportSms":"SMS 書き出し（仮）","rev.confirmSave":"確定して保存",
+    "rev.exportEmail":"メール書き出し（仮）","rev.exportSms":"SMS 書き出し（仮）","rev.confirmSave":"確定して保存","rev.copyMessage":"生徒向けメッセージをコピー","rev.downloadMessage":"メッセージをダウンロード","rev.emailDraft":"メール下書き",
     "priv.title":"プライバシーとローカルデータ","priv.lead":"Skorz は、共有を選択しない限り、生徒の提出物を端末内に保持するよう設計されています。",
     "priv.h1":"既定でローカル保存","priv.p1":"課題、取り込みデータ、下書きはこの端末に保存されます。採点にアカウントは不要です。",
     "priv.h2":"データが端末外に送信される場合","priv.p2":"PASMS 同期の接続や AI 採点オプションの使用など、必要な操作を選択した場合にのみデータが送信されます。",
@@ -268,10 +268,10 @@
     "terms.h2":"ローカル保存","terms.p2":"端末に保存されるファイルとデータの管理は、利用者の責任となります。",
     "terms.h3":"提供状況","terms.p3":"Skorz は現状のまま提供され、機能は今後変更される場合があります。",
     "mode.light":"ライト","mode.dark":"ダーク","logout":"ログアウト","loggedOut":"この端末からログアウトしました。","btn.cancel":"キャンセル","btn.back":"戻る","lang.label":"言語","theme.label":"カラーテーマ",
-    "msg.selectAssignment":"課題を選択してください。","msg.captureFirst":"先にファイルを撮影またはアップロードしてください。","msg.saved":"保存しました。確認ページを開いています…","msg.noAssignment":"課題またはメディアが見つかりません。撮影から始めてください。","msg.loadFail":"確認データを読み込めませんでした。","msg.confirmed":"成績を確定して保存しました。","msg.needCamera":"このブラウザではカメラを使用できません。","msg.cameraDenied":"カメラへのアクセスが拒否されたか、利用できません。"
+    "msg.selectAssignment":"課題を選択してください。","msg.captureFirst":"先にファイルを撮影またはアップロードしてください。","msg.saved":"保存しました。確認ページを開いています…","msg.noAssignment":"課題またはメディアが見つかりません。撮影から始めてください。","msg.loadFail":"確認データを読み込めませんでした。","msg.confirmed":"成績を確定して保存しました。","msg.needCamera":"このブラウザではカメラを使用できません。","msg.cameraDenied":"カメラへのアクセスが拒否されたか、利用できません。","gb.title":"成績表","gb.lead":"確定済みの成績をこの端末に保存します。各記録には誤答項目を含む生徒向けフィードバックメッセージがあり、PASMS 同期に対応しています。","gb.exportCsv":"成績表 CSV を書き出し","gb.copyAll":"すべてのメッセージをコピー"
   };
   T.lo = {
-    "skip":"ຂ້າມໄປຫາເນື້ອຫາຫຼັກ","nav.home":"ໜ້າຫຼັກ","nav.assignment":"ວຽກມອບໝາຍ","nav.capture":"ຖ່າຍ","nav.review":"ກວດສອບ",
+    "skip":"ຂ້າມໄປຫາເນື້ອຫາຫຼັກ","nav.home":"ໜ້າຫຼັກ","nav.assignment":"ວຽກມອບໝາຍ","nav.capture":"ຖ່າຍ","nav.review":"ກວດສອບ","nav.gradebook":"ປຶ້ມຄະແນນ",
     "hero.title.a":"ສະແກນ. ໃຫ້ຄະແນນ. ","hero.title.b":"ສຳເລັດ.",
     "hero.desc":"Skorz ຊ່ວຍໃຫ້ຄູສ້າງວຽກມອບໝາຍ, ຖ່າຍວຽກຂອງນັກຮຽນຈາກຮູບພາບຫຼືວິດີໂອ, ກວດສອບຄະແນນທຸກຂໍ້ກ່ອນບັນທຶກ, ແລະຊິງຄ໌ຜົນທີ່ຢືນຢັນແລ້ວໄປຫາ PASMS. ມັນເຮັດວຽກຮ່ວມກັບ Pedalion ໄດ້ ແລະຍັງສາມາດໃຊ້ງານແຍກຕ່າງຫາກໄດ້.",
     "hero.start":"ເລີ່ມໃຫ້ຄະແນນ","hero.capture":"ຖ່າຍວຽກນັກຮຽນ",
@@ -291,7 +291,7 @@
     "rev.badge":"ຂັ້ນຕອນ 3 ຈາກ 3","rev.title":"ກວດສອບ ແລະ ຢືນຢັນ","rev.lead":"ກວດສອບຄຳຕອບທີ່ກວດພົບ, ປັບຄະແນນຖ້າຈຳເປັນ, ແລ້ວຢືນຢັນຄະແນນ.",
     "rev.loading":"ກຳລັງໂຫຼດການກວດສອບ…","rev.student":"ນັກຮຽນ","rev.assignment":"ວຽກມອບໝາຍ","rev.subject":"ວິຊາ","rev.gradeLevel":"ລະດັບຊັ້ນ","rev.date":"ວັນທີ","rev.noCapture":"ບໍ່ມີການຖ່າຍທີ່ໂຫຼດໄວ້.",
     "rev.confirmedScore":"ຄະແນນທີ່ຢືນຢັນ","rev.teacherName":"ຊື່ຄູ","rev.teacherComment":"ຄຳເຫັນຂອງຄູ","rev.aiGrade":"ໃຫ້ຄະແນນດ້ວຍ AI","rev.aiWriting":"AI ກວດການຂຽນ","rev.aiOpenMath":"AI ກວດຄະນິດສາດແບບເປີດ",
-    "rev.exportEmail":"ສົ່ງອອກອີເມວ (ຕົວຢ່າງ)","rev.exportSms":"ສົ່ງອອກ SMS (ຕົວຢ່າງ)","rev.confirmSave":"ຢືນຢັນ ແລະ ບັນທຶກ",
+    "rev.exportEmail":"ສົ່ງອອກອີເມວ (ຕົວຢ່າງ)","rev.exportSms":"ສົ່ງອອກ SMS (ຕົວຢ່າງ)","rev.confirmSave":"ຢືນຢັນ ແລະ ບັນທຶກ","rev.copyMessage":"ສຳເນົາຂໍ້ຄວາມຫານັກຮຽນ","rev.downloadMessage":"ດາວໂຫຼດຂໍ້ຄວາມ","rev.emailDraft":"ຮ່າງອີເມວ",
     "priv.title":"ຄວາມເປັນສ່ວນຕົວ ແລະ ຂໍ້ມູນໃນເຄື່ອງ","priv.lead":"Skorz ຖືກອອກແບບມາເພື່ອເກັບວຽກຂອງນັກຮຽນໄວ້ໃນເຄື່ອງ ເວັ້ນແຕ່ທ່ານຈະເລືອກແບ່ງປັນ.",
     "priv.h1":"ເກັບໃນເຄື່ອງໂດຍຄ່າເລີ່ມຕົ້ນ","priv.p1":"ວຽກມອບໝາຍ, ການຖ່າຍ ແລະ ຮ່າງຈະຖືກເກັບໄວ້ໃນອຸປະກອນນີ້. Skorz ບໍ່ຈຳເປັນຕ້ອງມີບັນຊີເພື່ອໃຫ້ຄະແນນວຽກ.",
     "priv.h2":"ເມື່ອຂໍ້ມູນອອກຈາກອຸປະກອນຂອງທ່ານ","priv.p2":"ຂໍ້ມູນຈະຖືກສົ່ງກໍຕໍ່ເມື່ອທ່ານເລືອກການດຳເນີນການທີ່ຈຳເປັນ ເຊັ່ນ ການເຊື່ອມຕໍ່ການຊິງຄ໌ PASMS ຫຼື ການໃຊ້ຕົວເລືອກໃຫ້ຄະແນນດ້ວຍ AI.",
@@ -301,7 +301,7 @@
     "terms.h2":"ການຈັດເກັບໃນເຄື່ອງ","terms.p2":"ທ່ານມີຄວາມຮັບຜິດຊອບໃນການຈັດການໄຟລ໌ ແລະ ຂໍ້ມູນທີ່ເກັບໄວ້ໃນອຸປະກອນຂອງທ່ານ.",
     "terms.h3":"ຄວາມພ້ອມໃຊ້ງານ","terms.p3":"Skorz ໃຫ້ບໍລິການຕາມສະພາບທີ່ເປັນຢູ່ ແລະ ຄຸນສົມບັດອາດມີການປ່ຽນແປງໄດ້ຕາມເວລາ.",
     "mode.light":"ແຈ້ງ","mode.dark":"ມືດ","logout":"ອອກຈາກລະບົບ","loggedOut":"ອອກຈາກລະບົບໃນອຸປະກອນນີ້ແລ້ວ.","btn.cancel":"ຍົກເລີກ","btn.back":"ກັບຄືນ","lang.label":"ພາສາ","theme.label":"ຮູບແບບສີ",
-    "msg.selectAssignment":"ກະລຸນາເລືອກວຽກມອບໝາຍ.","msg.captureFirst":"ກະລຸນາຖ່າຍ ຫຼື ອັບໂຫຼດໄຟລ໌ກ່ອນ.","msg.saved":"ບັນທຶກແລ້ວ. ກຳລັງເປີດໜ້າກວດສອບ…","msg.noAssignment":"ບໍ່ພົບວຽກມອບໝາຍ ຫຼື ສື່. ກະລຸນາເລີ່ມຈາກການຖ່າຍ.","msg.loadFail":"ບໍ່ສາມາດໂຫຼດຂໍ້ມູນກວດສອບໄດ້.","msg.confirmed":"ຢືນຢັນ ແລະ ບັນທຶກຄະແນນແລ້ວ.","msg.needCamera":"ບໍ່ສາມາດໃຊ້ກ້ອງໃນບຣາວເຊີນີ້ໄດ້.","msg.cameraDenied":"ການເຂົ້າເຖິງກ້ອງຖືກປະຕິເສດ ຫຼື ບໍ່ພ້ອມໃຊ້ງານ."
+    "msg.selectAssignment":"ກະລຸນາເລືອກວຽກມອບໝາຍ.","msg.captureFirst":"ກະລຸນາຖ່າຍ ຫຼື ອັບໂຫຼດໄຟລ໌ກ່ອນ.","msg.saved":"ບັນທຶກແລ້ວ. ກຳລັງເປີດໜ້າກວດສອບ…","msg.noAssignment":"ບໍ່ພົບວຽກມອບໝາຍ ຫຼື ສື່. ກະລຸນາເລີ່ມຈາກການຖ່າຍ.","msg.loadFail":"ບໍ່ສາມາດໂຫຼດຂໍ້ມູນກວດສອບໄດ້.","msg.confirmed":"ຢືນຢັນ ແລະ ບັນທຶກຄະແນນແລ້ວ.","msg.needCamera":"ບໍ່ສາມາດໃຊ້ກ້ອງໃນບຣາວເຊີນີ້ໄດ້.","msg.cameraDenied":"ການເຂົ້າເຖິງກ້ອງຖືກປະຕິເສດ ຫຼື ບໍ່ພ້ອມໃຊ້ງານ.","gb.title":"ປຶ້ມຄະແນນ","gb.lead":"ຄະແນນທີ່ຢືນຢັນແລ້ວຖືກບັນທຶກໄວ້ໃນອຸປະກອນນີ້. ແຕ່ລະລາຍການມີຂໍ້ຄວາມຕອບກັບນັກຮຽນພ້ອມລາຍການທີ່ຜິດ ພ້ອມສຳລັບການຊິງຄ໌ PASMS.","gb.exportCsv":"ສົ່ງອອກ CSV ປຶ້ມຄະແນນ","gb.copyAll":"ສຳເນົາຂໍ້ຄວາມທັງໝົດ"
   };
 
   function getDict(lang) { return T[lang] || T.en; }

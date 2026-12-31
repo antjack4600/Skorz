@@ -98,10 +98,10 @@ html[data-logo-mode="img"] .brand-svg { display: none; }
 html[data-logo-mode="img"] .brand-img { display: block; }
 .brand-title { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
 
-.main-nav { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
+.main-nav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; justify-content: flex-end; }
 .main-nav a {
-  padding: 10px 12px; border-radius: 10px; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600;
-  text-decoration: none; border: 1px solid transparent; transition: background var(--transition), color var(--transition), border-color var(--transition);
+  padding: 10px 10px; border-radius: 10px; color: var(--ink-soft); font-size: 0.92rem; font-weight: 600;
+  text-decoration: none; border: 1px solid transparent; white-space: nowrap; transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 .main-nav a:hover { background: color-mix(in srgb, var(--brand-primary) 10%, transparent); color: var(--ink); text-decoration: none; }
 .main-nav a.active { background: color-mix(in srgb, var(--brand-primary) 14%, var(--bg-elev)); color: var(--ink); border-color: color-mix(in srgb, var(--brand-primary) 30%, var(--border)); }
@@ -386,3 +386,17 @@ select.input { cursor: pointer; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Gradebook */
+.gradebook-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 16px; }
+.gradebook-list { display: grid; gap: 16px; }
+.gradebook-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-soft); }
+.gradebook-card-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.gradebook-name { margin: 0; font-size: 1.1rem; color: var(--ink); }
+.gradebook-meta { margin: 4px 0 0; color: var(--ink-soft); font-size: 0.92rem; line-height: 1.6; }
+.gradebook-score { text-align: right; color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.gradebook-score strong { font-size: 1.2rem; }
+.gradebook-details { margin-top: 12px; }
+.gradebook-details summary { cursor: pointer; font-weight: 700; color: var(--brand-primary); }
+.gradebook-message { margin-top: 10px; padding: 12px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; white-space: pre-wrap; font: inherit; color: var(--ink-soft); line-height: 1.6; }
+.gradebook-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }

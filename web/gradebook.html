@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Skorz — Gradebook</title>
+  <meta name="description" content="Skorz gradebook — confirmed grades and student messages.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseio.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' blob:;">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
+  <script src="controls-init.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link" data-i18n="skip">Skip to main content</a>
+  <div class="lang-color-btns" data-i18n-skip>
+    <div class="controls-dock">
+      <div class="controls-rows">
+        <div class="color-btn-row" id="colorButtonRow" role="group" aria-label="Color theme">
+          <button type="button" class="swatch" data-theme-set="blue" title="Blue theme" aria-label="Blue theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="purple" title="Purple theme" aria-label="Purple theme" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-theme-set="navy" title="Navy theme" aria-label="Navy theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="green" title="Green theme" aria-label="Green theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="orange" title="Orange theme" aria-label="Orange theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="pink" title="Pink theme" aria-label="Pink theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="teal" title="Teal theme" aria-label="Teal theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="red" title="Red theme" aria-label="Red theme" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-theme-set="gold" title="Gold theme" aria-label="Gold theme" aria-pressed="false"></button>
+        </div>
+        <div class="lang-btn-row" id="langButtonRow" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang-set="en" aria-label="English" aria-pressed="true"><span class="lang-option-flag">🇺🇸</span><span class="lang-short">EN</span></button>
+          <button type="button" class="lang-btn" data-lang-set="my" aria-label="Myanmar" aria-pressed="false"><span class="lang-option-flag">🇲🇲</span><span class="lang-short">MY</span></button>
+          <button type="button" class="lang-btn" data-lang-set="zh" aria-label="Chinese" aria-pressed="false"><span class="lang-option-flag">🇨🇳</span><span class="lang-short">ZH</span></button>
+          <button type="button" class="lang-btn" data-lang-set="vi" aria-label="Vietnamese" aria-pressed="false"><span class="lang-option-flag">🇻🇳</span><span class="lang-short">VI</span></button>
+          <button type="button" class="lang-btn" data-lang-set="th" aria-label="Thai" aria-pressed="false"><span class="lang-option-flag">🇹🇭</span><span class="lang-short">TH</span></button>
+          <button type="button" class="lang-btn" data-lang-set="km" aria-label="Khmer" aria-pressed="false"><span class="lang-option-flag">🇰🇭</span><span class="lang-short">KM</span></button>
+          <button type="button" class="lang-btn" data-lang-set="id" aria-label="Indonesian" aria-pressed="false"><span class="lang-option-flag">🇮🇩</span><span class="lang-short">ID</span></button>
+          <button type="button" class="lang-btn" data-lang-set="ja" aria-label="Japanese" aria-pressed="false"><span class="lang-option-flag">🇯🇵</span><span class="lang-short">JA</span></button>
+          <button type="button" class="lang-btn" data-lang-set="lo" aria-label="Lao" aria-pressed="false"><span class="lang-option-flag">🇱🇦</span><span class="lang-short">LO</span></button>
+        </div>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="mode-toggle" id="modeToggle" title="Switch color mode" aria-label="Switch to light mode" aria-pressed="true"><span class="mode-icon" aria-hidden="true">☀️</span><span class="action-label">Light</span></button>
+        <button type="button" class="logout-btn" id="logoutBtn" title="Log out" aria-label="Log out"><span class="logout-icon" aria-hidden="true">↪</span><span class="action-label">Log out</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="app-shell">
+    <div id="shellMessage" class="message shell-message" role="status" aria-live="polite" hidden></div>
+    <header class="app-header">
+      <a class="brand" href="index.html" aria-label="Skorz home">
+        <svg class="brand-svg" viewBox="0 0 1400 460" role="img" aria-label="Skorz logo"><use href="skorz_logo.svg#icon"></use></svg>
+        <img class="brand-img" src="skorz_logo_light.svg" alt="Skorz logo" width="300" height="99">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html" data-i18n="nav.home">Home</a>
+        <a href="assignment-form.html" data-i18n="nav.assignment">Assignment</a>
+        <a href="capture.html" data-i18n="nav.capture">Capture</a>
+        <a href="review.html" data-i18n="nav.review">Review</a>
+        <a href="gradebook.html" class="active" aria-current="page" data-i18n="nav.gradebook">Gradebook</a>
+      </nav>
+    </header>
+
+    <main id="main" class="page-main" tabindex="-1">
+      <section class="page-card page-card-wide">
+        <div class="page-card-header">
+          <p class="eyebrow">PASMS</p>
+          <h1 data-i18n="gb.title">Gradebook</h1>
+          <p class="page-lead" data-i18n="gb.lead">Confirmed grades saved on this device. Each entry includes a student feedback message with incorrect items, ready for PASMS sync.</p>
+        </div>
+        <div class="gradebook-toolbar">
+          <button type="button" id="exportGradebookCsv" class="button button-secondary button-small" data-i18n="gb.exportCsv">Export gradebook CSV</button>
+          <button type="button" id="copyAllMessages" class="button button-secondary button-small" data-i18n="gb.copyAll">Copy all messages</button>
+          <span id="gradebookCount" class="muted-note"></span>
+        </div>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <div id="gradebookList" class="gradebook-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer" aria-label="Legal and privacy">
+      <div class="footer-content">
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy &amp; local data</a>
+        <span class="footer-separator" aria-hidden="true">|</span>
+        <a href="terms.html" data-i18n="footer.terms">Terms</a>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="gradebook.js"></script>
+  <script src="ui-shell.js" defer></script>
+</body>
+</html>

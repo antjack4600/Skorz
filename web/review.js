@@ -7,6 +7,7 @@
  */
 
 import { getDrafts, saveDraft } from '../src/draft-store.mjs';
+import { buildGradebookEntry, buildStudentMessage } from '../src/gradebook.mjs';
 import { getMediaRecord } from '../src/media-store.mjs';
 import { gradeFromRaw, gradeWithRubric } from '../src/grading.mjs';
 import { getLocalBlob } from '../src/blob-store.mjs';
@@ -924,85 +925,57 @@ form.addEventListener('submit', async (event) => {
   showExportOptions();
 });
 
-/**
- * Show stub export options.
- */
+
+function getConfirmedResultForMessage() {
+  const id = sessionStorage.getItem('skorz_current_result_id');
+  const drafts = getDrafts().filter((d) => d && d.type === 'grading_result');
+  return drafts.find((d) => d.id === id) || drafts[drafts.length - 1] || null;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); return true; } catch { return false; } finally { ta.remove(); }
+  }
+}
+
+function downloadText(filename, text, type = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('copyMessageBtn')?.addEventListener('click', async () => {
+  const result = getConfirmedResultForMessage();
+  if (!result) { showMessage('Confirm a grade first to generate a student message.', 'info'); return; }
+  const ok = await copyText(buildStudentMessage(result));
+  showMessage(ok ? 'Student message copied.' : 'Could not copy message.', ok ? 'success' : 'error');
+});
+
+document.getElementById('downloadMessageBtn')?.addEventListener('click', () => {
+  const result = getConfirmedResultForMessage();
+  if (!result) { showMessage('Confirm a grade first to generate a student message.', 'info'); return; }
+  const safe = String(result.studentName || 'student').replace(/[^a-zA-Z0-9._-]+/g, '_');
+  downloadText(`Skorz_Message_${safe}_${String(result.dateGraded||'').slice(0,10)}.txt`, buildStudentMessage(result));
+  showMessage('Message downloaded.', 'success');
+});
+
+document.getElementById('emailDraftBtn')?.addEventListener('click', () => {
+  const result = getConfirmedResultForMessage();
+  if (!result) { showMessage('Confirm a grade first to generate an email draft.', 'info'); return; }
+  const subject = encodeURIComponent(`Assignment feedback: ${result.assignmentName || 'Assignment'} - ${result.studentName || 'Student'}`);
+  const body = encodeURIComponent(buildStudentMessage(result));
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
+});
+
 function showExportOptions() {
-  const exportDiv = document.createElement('div');
-  exportDiv.style.marginTop = '1.5rem';
-  exportDiv.style.padding = '1rem';
-  exportDiv.style.background = 'var(--surface-alt)';
-  exportDiv.style.borderRadius = '10px';
-  exportDiv.innerHTML = `
-    <h3>Export Files</h3>
-    <p><strong>.xlsx grade spreadsheet</strong> and <strong>.txt incorrect answers</strong> will be generated here.</p>
-    <button type="button" id="exportEmail">Upload to Email (stub)</button>
-    <button type="button" id="exportSms" style="margin-left:0.5rem;">Upload to SMS (stub)</button>
-  `;
-  form.parentNode.insertBefore(exportDiv, form.nextSibling);
-
-  document.getElementById('exportEmail').addEventListener('click', () => {
-    showMessage('Email upload: cloud credentials not configured. File saved locally.', 'info');
-  });
-  document.getElementById('exportSms').addEventListener('click', () => {
-    showMessage('SMS upload: cloud credentials not configured. File saved locally.', 'info');
-  });
-
-  // Initialize export on page load
-  setTimeout(initExport, 100);
+  const actions = document.getElementById('exportActions');
+  if (actions) actions.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Initialize
 void initPasmsPanel().catch(console.error);
 void load();
-
-// Grade export functionality
-export async function exportGrade(confirmedResult) {
-  const lines = [];
-  lines.push(`assignment_name,${confirmedResult.assignmentName}`);
-  lines.push(`student_name,${confirmedResult.studentName}`);
-  lines.push(`subject,${confirmedResult.subject}`);
-  lines.push(`grade_level,${confirmedResult.gradeLevel}`);
-  lines.push(`date_graded,${confirmedResult.dateGraded}`);
-  lines.push(`total_points_possible,${confirmedResult.totalPointsPossible}`);
-  lines.push(`points_earned,${confirmedResult.pointsEarned}`);
-  lines.push(`percent,${confirmedResult.percent}`);
-  lines.push(`letter_grade,${confirmedResult.letter}`);
-  lines.push(`passed,${confirmedResult.passed}`);
-  lines.push(`question,student_answer,correct_answer,points,comment`);
-
-  if (confirmedResult.perQuestion && confirmedResult.perQuestion.length > 0) {
-    confirmedResult.perQuestion.forEach((q, index) => {
-      const studentAns = q.studentBubble ? q.studentBubble.replace(/^__unreviewed__/, 'Not reviewed') : 'N/A';
-      const correctAns = q.correctAnswer || 'N/A';
-      const pts = q.points !== undefined ? q.points : 0;
-      const comment = q.comment || '';
-      lines.push(`${index + 1},${studentAns},${correctAns},${pts},${comment}`);
-    });
-  }
-
-  if (confirmedResult.incorrectNotes && confirmedResult.incorrectNotes.length > 0) {
-    lines.push('incorrect_questions,' + confirmedResult.incorrectNotes.map(n => `${n.question}:${n.correctAnswer}`).join(';'));
-  }
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Skorz_Grade_Report_${confirmedResult.studentName}_${confirmedResult.dateGraded.slice(0,10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-
-  confirmedResult.exportedToSms = true;
-  showMessage('CSV export initiated. File saved to downloads.', 'success');
-}
-
-// Initialize export on page load
-function initExport() {
-  const currentResultId = sessionStorage.getItem('skorz_current_result_id');
-  if (currentResultId) {
-    // Export will be triggered on button click
-  }
-}
